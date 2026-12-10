@@ -30,6 +30,10 @@ export function scheduleTask(id: string, date: string, start: number, end: numbe
   updateTask(id, { date, start, end });
 }
 
+export function moveTasks(ids: string[], date: string) {
+  setState((s) => ({ ...s, tasks: s.tasks.map((t) => (ids.includes(t.id) ? { ...t, date } : t)) }));
+}
+
 export function toggleDone(id: string) {
   setState((s) => {
     const next = s.timer?.taskId === id ? endTimer(s) : s;

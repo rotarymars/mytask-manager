@@ -2,13 +2,13 @@ import { Pause, Play } from 'lucide-react';
 import type { Task } from '../types';
 import { startTimer, stopTimer, toggleDone } from '../actions';
 import { dnd, openTask } from '../ui';
-import { formatClock, formatDuration, formatElapsed, formatTracked } from '../lib/dates';
+import { formatClock, formatDuration, formatElapsed, formatShort, formatTracked } from '../lib/dates';
 import { trackedMs } from '../lib/stats';
 import { useAppState } from '../store';
 import { useNow } from '../hooks/useNow';
 import { TagList } from './TagList';
 
-export function TaskRow({ task }: { task: Task }) {
+export function TaskRow({ task, showDate }: { task: Task; showDate?: boolean }) {
   const { tags, timer } = useAppState();
   const running = timer?.taskId === task.id;
   const now = useNow(1000, running);
@@ -45,7 +45,12 @@ export function TaskRow({ task }: { task: Task }) {
         <span className="task-when">{task.start !== null ? formatClock(task.start) : ''}</span>
         <span className="task-text">
           <span className="title-text">{task.title}</span>
-          {task.notes && <span className="task-notes">{task.notes}</span>}
+          {(task.notes || (showDate && task.date)) && (
+            <span className="task-notes">
+              {showDate && task.date && <span className="task-date">{formatShort(task.date)}</span>}
+              {task.notes}
+            </span>
+          )}
         </span>
       </button>
       <TagList tags={taskTags} />

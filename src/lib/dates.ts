@@ -79,3 +79,25 @@ export function parseClock(input: string): number | null {
   if (h > 24 || min > 59 || (h === 24 && min > 0)) return null;
   return h * 60 + min;
 }
+
+export function addDays(key: DateKey, n: number): DateKey {
+  const d = parseKey(key);
+  d.setDate(d.getDate() + n);
+  return toKey(d);
+}
+
+export function isDateKey(value: unknown): value is DateKey {
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && toKey(parseKey(value)) === value;
+}
+
+const shortFmt = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+
+export function formatShort(key: DateKey) {
+  return shortFmt.format(parseKey(key));
+}
+
+export function dayBounds(key: DateKey): [number, number] {
+  const start = parseKey(key);
+  const end = parseKey(addDays(key, 1));
+  return [start.getTime(), end.getTime()];
+}
