@@ -7,6 +7,7 @@ import { formatClock, todayKey } from '../lib/dates';
 import { layoutBlocks } from '../lib/layout';
 import { tagStyle } from '../lib/colors';
 import { useNow } from '../hooks/useNow';
+import { typicalMinutes } from '../lib/stats';
 import './timeline.css';
 
 interface Props {
@@ -42,19 +43,22 @@ function blockColor(task: Task, tags: Tag[]) {
   return tag ? tag.color : NEUTRAL;
 }
 
-function plannedLength(task: Task) {
+function plannedLength(task: Task, all: Task[]) {
   if (task.start !== null && task.end !== null) return task.end - task.start;
-  return task.estimate || 30;
+  if (task.estimate) return task.estimate;
+  const typical = typicalMinutes(all, task);
+  return typical ? Math.max(SNAP, snap(typical.avg)) : 30;
 }
 
 export function Timeline({ days, tasks, startHour = 6, endHour = 24, header }: Props) {
-  const { tags } = useAppState();
+  const { tags, tasks: allTasks } = useAppState();
   const now = useNow(60_000);
   const scrollRef = useRef<HTMLDivElement>(null);
   const colsRef = useRef<HTMLDivElement>(null);
   const pointer = useRef<{ drag: Drag; x: number; y: number; moved: boolean; id: number } | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [drop, setDrop] = useState<Ghost | null>(null);
+  const dropLength = useRef<{ id: string; length: number } | null>(null);
 
   const first = startHour * 60;
   const last = endHour * 60;
@@ -160,7 +164,10 @@ export function Timeline({ days, tasks, startHour = 6, endHour = 24, header }: P
     if (!task) return;
     e.preventDefault();
     e.dataTransfer.dropEffect = 'move';
-    const length = Math.min(plannedLength(task), total);
+    if (dropLength.current?.id !== task.id) {
+      dropLength.current = { id: task.id, length: Math.min(plannedLength(task, allTasks), total) };
+    }
+    const { length } = dropLength.current;
     const { day, minute } = slotAt(e);
     const start = clamp(Math.floor(minute / SNAP) * SNAP, first, last - length);
     if (drop?.day !== day || drop.start !== start) setDrop({ day, start, end: start + length, title: task.title });

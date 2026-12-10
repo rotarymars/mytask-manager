@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import type { Session, Task } from '../types';
 import { useAppState } from '../store';
@@ -15,6 +15,7 @@ import {
   parseDuration,
 } from '../lib/dates';
 import { useNow } from '../hooks/useNow';
+import { typicalMinutes } from '../lib/stats';
 import { Modal } from './Modal';
 import { TagPicker } from './TagPicker';
 
@@ -62,6 +63,21 @@ export function TaskEditor({ target }: { target: EditTarget }) {
   function change<K extends keyof Draft>(key: K, value: Draft[K]) {
     setDraft((d) => ({ ...d, [key]: value }));
   }
+
+  const typical = useMemo(
+    () =>
+      typicalMinutes(state.tasks, {
+        id: existing?.id ?? '',
+        tagIds: draft.tagIds,
+        routineId: existing?.routineId ?? null,
+      }),
+    [state.tasks, existing?.id, existing?.routineId, draft.tagIds],
+  );
+  const typicalLabel =
+    typical &&
+    (typical.source === 'routine'
+      ? 'This routine usually takes'
+      : `Tasks tagged ${state.tags.find((t) => t.id === typical.tagId)?.name ?? ''} usually take`);
 
   const extraMinutes = parseDuration(extra);
   const trackedTotal = draft.sessions.reduce((sum, x) => sum + x.end - x.start, 0);
@@ -149,6 +165,21 @@ export function TaskEditor({ target }: { target: EditTarget }) {
             />
           </label>
         </div>
+        {typical && (
+          <p className="hint">
+            {typicalLabel} {formatDuration(typical.avg)}
+            {typical.count > 1 ? ` (average of the last ${typical.count})` : ' (one finished task so far)'}.{' '}
+            {Math.round(typical.avg) !== estimate && (
+              <button
+                type="button"
+                className="link-btn"
+                onClick={() => change('estimate', formatDuration(typical.avg))}
+              >
+                Use as estimate
+              </button>
+            )}
+          </p>
+        )}
         <div className="field-row">
           <label className="field">
             <span>Reserve from</span>
