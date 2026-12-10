@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Download, Upload } from 'lucide-react';
 import { setState, useAppState, useLastExport, markExported } from '../store';
 import { backupJson, backupZip, download, readBackup, type Backup } from '../lib/backup';
@@ -6,6 +6,50 @@ import { emptyState } from '../lib/normalize';
 import { mergeStates } from '../lib/merge';
 import { formatAgo, todayKey } from '../lib/dates';
 import { ImportDialog } from '../components/ImportDialog';
+
+function KeepSaved() {
+  const supported = typeof navigator.storage?.persist === 'function';
+  const [persisted, setPersisted] = useState(false);
+  const [asked, setAsked] = useState(false);
+
+  useEffect(() => {
+    if (supported) navigator.storage.persisted().then(setPersisted, () => {});
+  }, [supported]);
+
+  async function ask() {
+    setPersisted(await navigator.storage.persist().catch(() => false));
+    setAsked(true);
+  }
+
+  return (
+    <section className="panel">
+      <h2 className="section-title">Keep it saved</h2>
+      {persisted ? (
+        <p>This browser has agreed to keep your data until you clear it yourself.</p>
+      ) : (
+        <>
+          <p>Browsers can clear saved data on their own, for example when the device runs low on space.</p>
+          {supported && (
+            <div className="actions">
+              <button className="btn" onClick={ask}>
+                Ask the browser to keep it
+              </button>
+              {asked && (
+                <span className="muted">
+                  Not allowed yet. Some browsers only agree after you bookmark or install it.
+                </span>
+              )}
+            </div>
+          )}
+        </>
+      )}
+      <p className="muted">
+        Safari also deletes data from sites you haven't opened for seven days. On iPhone and iPad, add this page to your
+        Home Screen and use it from there. That copy has its own storage, so move your tasks into it with a backup.
+      </p>
+    </section>
+  );
+}
 
 export function DataPage() {
   const state = useAppState();
@@ -74,6 +118,8 @@ export function DataPage() {
           <span className="muted">{exportedAt ? `Last backup ${formatAgo(exportedAt)}` : 'No backup yet'}</span>
         </div>
       </section>
+
+      <KeepSaved />
 
       <section className="panel">
         <h2 className="section-title">Restore</h2>

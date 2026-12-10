@@ -490,6 +490,14 @@ a.tag {
   font-size: 0.9rem;
 }
 
+.panel .actions + p {
+  margin-top: 1rem;
+}
+
+.panel p:last-child {
+  margin-bottom: 0;
+}
+
 .notice {
   margin: 0.9rem 0 0;
   padding: 0.5rem 0.75rem;
