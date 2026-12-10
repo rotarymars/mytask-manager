@@ -71,7 +71,8 @@ export function TaskEditor({ target }: { target: EditTarget }) {
   const [extra, setExtra] = useState('');
   const [comment, setComment] = useState('');
   const [subtask, setSubtask] = useState('');
-  const running = !!existing && state.timer?.taskId === existing.id;
+  const timer = existing ? state.timers.find((t) => t.taskId === existing.id) : undefined;
+  const running = !!timer;
   const now = useNow(1000, running);
 
   const estimate = parseDuration(draft.estimate);
@@ -365,11 +366,11 @@ export function TaskEditor({ target }: { target: EditTarget }) {
                   </button>
                 </li>
               ))}
-              {running && state.timer && (
+              {timer && (
                 <li className="is-running">
                   <span>Now</span>
-                  <span>{formatClockTime(state.timer.start)}–</span>
-                  <span className="session-len">{formatElapsed(now - state.timer.start)}</span>
+                  <span>{formatClockTime(timer.start)}–</span>
+                  <span className="session-len">{formatElapsed(now - timer.start)}</span>
                   <span />
                 </li>
               )}

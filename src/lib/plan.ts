@@ -110,7 +110,7 @@ export function planDay(state: AppState, date: DateKey, today: DateKey, minute: 
       (t) => !t.done && (t.start === null || (isToday && t.end !== null && t.end <= minute)),
     ),
     ...(isToday ? state.tasks.filter((t) => !t.done && t.date !== null && t.date < today) : []),
-  ].filter((t) => t.id !== state.timer?.taskId);
+  ].filter((t) => !state.timers.some((x) => x.taskId === t.id));
   const ready = pool.filter((t) => t.modeIds.length > 0);
   const { placed, left } = fitTasks(state, ready, date, isToday ? roundUp(minute) : 0, today, (t) =>
     plannedLength(t, state.tasks),

@@ -2030,19 +2030,46 @@ mark {
   position: sticky;
   top: 0.75rem;
   z-index: 10;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
   max-width: 1180px;
+  max-height: 40vh;
   margin: -1.25rem 0 1.5rem;
-  padding: 0.5rem 0.6rem 0.5rem 0.9rem;
+  overflow-y: auto;
   border: 1px solid var(--rule-strong);
   border-radius: 10px;
   background: var(--paper);
   box-shadow: 0 10px 30px -18px rgb(20 35 50 / 0.5);
 }
 
+.timer-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timer-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.6rem 0.5rem 0.9rem;
+}
+
+.timer-row + .timer-row {
+  border-top: 1px solid var(--rule);
+}
+
+.timer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0.9rem 0.45rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.85rem;
+  color: var(--pencil);
+}
+
 .timer-dot {
+  flex: none;
   width: 0.6rem;
   height: 0.6rem;
   border-radius: 50%;
@@ -2073,6 +2100,7 @@ mark {
 .timer-elapsed {
   font-size: 1.1rem;
   font-weight: 650;
+  font-variant-numeric: tabular-nums;
 }
 
 .task.is-running .task-meta {
@@ -2374,6 +2402,18 @@ mark {
     padding-bottom: 10rem;
   }
 
+  .app:has(.timer-row:nth-child(2)) .main {
+    padding-bottom: 14rem;
+  }
+
+  .app:has(.timer-row:nth-child(3)) .main {
+    padding-bottom: 17rem;
+  }
+
+  .app:has(.timer-row:nth-child(4)) .main {
+    padding-bottom: calc(45vh + 6rem);
+  }
+
   .with-action {
     flex-wrap: wrap;
   }
@@ -2425,7 +2465,20 @@ mark {
   .timer-bar {
     position: fixed;
     inset: auto 0.5rem calc(4.4rem + env(safe-area-inset-bottom)) 0.5rem;
+    max-height: 45vh;
     margin: 0;
+  }
+
+  .timer-row {
+    gap: 0.6rem;
+  }
+
+  .timer-row .btn {
+    padding: 0.45rem 0.6rem;
+  }
+
+  .timer-row .btn-text {
+    display: none;
   }
 
   .page-head h1 {
@@ -2484,6 +2537,18 @@ mark {
 
   .app:has(.timer-bar) .duration-prompt {
     bottom: calc(8.6rem + env(safe-area-inset-bottom));
+  }
+
+  .app:has(.timer-row:nth-child(2)) .duration-prompt {
+    bottom: calc(13.4rem + env(safe-area-inset-bottom));
+  }
+
+  .app:has(.timer-row:nth-child(3)) .duration-prompt {
+    bottom: calc(16.4rem + env(safe-area-inset-bottom));
+  }
+
+  .app:has(.timer-row:nth-child(4)) .duration-prompt {
+    bottom: calc(45vh + 5rem + env(safe-area-inset-bottom));
   }
 
   .quick-tip {

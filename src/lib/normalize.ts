@@ -207,7 +207,7 @@ export function emptyState(): AppState {
     modeWeek: emptyWeek(),
     modeDays: [],
     routines: [],
-    timer: null,
+    timers: [],
     deleted: {},
     settings: settings(null),
   };
@@ -238,7 +238,13 @@ export function normalizeState(raw: unknown): AppState {
       .map(known)
       .map((t) => (t.routineId && routineIds.has(t.routineId) ? t : { ...t, routineId: null, routineDate: null })),
   );
-  const t = timer(o.timer);
+  const taskIds = new Set(tasks.map((x) => x.id));
+  const running = [...list(o.timers, timer), timer(o.timer)].filter(
+    (t): t is Timer => t !== null && taskIds.has(t.taskId),
+  );
+  const timers = running
+    .filter((t, i) => running.findIndex((x) => x.taskId === t.taskId) === i)
+    .sort((a, b) => a.start - b.start);
   return {
     version: 1,
     tasks,
@@ -248,7 +254,7 @@ export function normalizeState(raw: unknown): AppState {
     modeWeek,
     modeDays,
     routines,
-    timer: t && tasks.some((x) => x.id === t.taskId) ? t : null,
+    timers,
     deleted: tombstones(o.deleted),
     settings: settings(o.settings),
   };

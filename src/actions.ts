@@ -7,6 +7,7 @@ import { todayKey } from './lib/dates';
 import { findType } from './lib/taskTypes';
 import { paint, paintOverrides, sameSpans, tidy } from './lib/modes';
 import { descendants, followDate, setDone } from './lib/subtasks';
+import { stopTimers } from './lib/timers';
 
 const touch = <T extends { updatedAt: number }>(x: T): T => ({ ...x, updatedAt: Date.now() });
 
@@ -115,10 +116,10 @@ export function toggleDone(id: string) {
     let next = materialize(s, id);
     const task = next.tasks.find((t) => t.id === id);
     if (!task) return s;
-    const timerId = next.timer?.taskId;
-    const stops =
-      timerId === id || (!task.done && descendants(next.tasks, id).some((t) => t.id === timerId && !t.done));
-    if (stops) next = endTimer(next);
+    if (!task.done) {
+      const closing = new Set([id, ...descendants(next.tasks, id).map((t) => t.id)]);
+      next = stopTimers(next, (taskId) => closing.has(taskId), Date.now());
+    }
     return { ...next, tasks: setDone(next.tasks, id, !task.done, Date.now()) };
   });
 }
@@ -137,24 +138,10 @@ export function deleteTask(id: string) {
         const dates = skips.filter(([rid, d]) => rid === r.id && !r.skips.includes(d)).map(([, d]) => d);
         return dates.length ? touch({ ...r, skips: [...r.skips, ...dates] }) : r;
       }),
-      timer: s.timer && ids.has(s.timer.taskId) ? null : s.timer,
+      timers: s.timers.filter((t) => !ids.has(t.taskId)),
       deleted: gone.length ? tombstone(s, ...gone.map((t) => t.id)) : s.deleted,
     };
   });
-}
-
-const MIN_SESSION = 15_000;
-
-function endTimer(s: AppState): AppState {
-  if (!s.timer) return s;
-  const { taskId, start } = s.timer;
-  const end = Date.now();
-  if (end - start < MIN_SESSION) return { ...s, timer: null };
-  return {
-    ...s,
-    timer: null,
-    tasks: s.tasks.map((t) => (t.id === taskId ? touch({ ...t, sessions: [...t.sessions, { start, end }] }) : t)),
-  };
 }
 
 export function logTime(id: string, minutes: number, end = Date.now()) {
@@ -162,11 +149,19 @@ export function logTime(id: string, minutes: number, end = Date.now()) {
 }
 
 export function startTimer(id: string) {
-  setState((s) => ({ ...materialize(endTimer(s), id), timer: { taskId: id, start: Date.now() } }));
+  setState((s) => {
+    if (s.timers.some((t) => t.taskId === id)) return s;
+    const next = materialize(s, id);
+    return { ...next, timers: [...next.timers, { taskId: id, start: Date.now() }] };
+  });
 }
 
-export function stopTimer() {
-  setState(endTimer);
+export function stopTimer(id: string) {
+  setState((s) => stopTimers(s, (taskId) => taskId === id, Date.now()));
+}
+
+export function stopAllTimers() {
+  setState((s) => stopTimers(s, () => true, Date.now()));
 }
 
 export function addComment(taskId: string, text: string) {

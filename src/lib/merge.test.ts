@@ -140,9 +140,13 @@ describe('mergeStates', () => {
     expect(merged.routines[0].skips).toEqual(['2026-12-01', '2026-12-03']);
   });
 
-  it('keeps the running timer from this browser', () => {
-    const task = makeTask({ id: 'a' });
-    const local = state({ tasks: [task], timer: { taskId: 'a', start: 100 } });
-    expect(mergeStates(local, state({ tasks: [task] })).timer).toEqual({ taskId: 'a', start: 100 });
+  it('keeps the running timers from this browser', () => {
+    const tasks = [makeTask({ id: 'a' }), makeTask({ id: 'b' })];
+    const timers = [
+      { taskId: 'a', start: 100 },
+      { taskId: 'b', start: 200 },
+    ];
+    const incoming = state({ tasks, timers: [{ taskId: 'a', start: 50 }] });
+    expect(mergeStates(state({ tasks, timers }), incoming).timers).toEqual(timers);
   });
 });

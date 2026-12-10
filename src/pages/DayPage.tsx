@@ -34,7 +34,7 @@ export function DayPage({ date }: { date: DateKey }) {
   const state = useAppState();
   const today = useToday();
   const hasModes = state.modes.length > 0;
-  const now = useNow(30_000, !!state.timer || (date === today && hasModes));
+  const now = useNow(30_000, state.timers.length > 0 || (date === today && hasModes));
   const tasks = tasksForDay(state, date, today);
   const open = tasks.filter((t) => !t.done).sort(byTime);
   const done = tasks.filter((t) => t.done).sort((a, b) => (a.doneAt ?? 0) - (b.doneAt ?? 0));
@@ -56,7 +56,7 @@ export function DayPage({ date }: { date: DateKey }) {
 
   const [from, to] = dayBounds(date);
   const planned = open.reduce((sum, t) => sum + plannedMinutes(t), 0);
-  const tracked = trackedBetween(state.tasks, from, to, state.timer, now);
+  const tracked = trackedBetween(state.tasks, from, to, state.timers, now);
   const clock = new Date(now);
   const current = date === today ? currentMode(state, date, clock.getHours() * 60 + clock.getMinutes()) : null;
   const currentName = current && state.modes.find((m) => m.id === current.modeId);

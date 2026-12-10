@@ -85,11 +85,30 @@ describe('normalizeState', () => {
     const state = normalizeState({
       tasks: [{ id: '1', routineId: 'gone', routineDate: '2026-12-10', typeId: 'gone' }],
       routines: [{ id: 'r', typeId: 'gone' }],
-      timer: { taskId: 'missing', start: 1 },
+      timers: [{ taskId: 'missing', start: 1 }],
     });
     expect(state.tasks[0]).toMatchObject({ routineId: null, routineDate: null, typeId: null });
     expect(state.routines[0].typeId).toBeNull();
-    expect(state.timer).toBeNull();
+    expect(state.timers).toEqual([]);
+  });
+
+  it('keeps one running timer per task and reads the old single timer', () => {
+    const tasks = [{ id: 'a' }, { id: 'b' }];
+    const state = normalizeState({
+      tasks,
+      timers: [
+        { taskId: 'b', start: 20 },
+        { taskId: 'b', start: 30 },
+        { taskId: 'gone', start: 5 },
+        { taskId: 'a', start: 'soon' },
+      ],
+      timer: { taskId: 'a', start: 10 },
+    });
+    expect(state.timers).toEqual([
+      { taskId: 'a', start: 10 },
+      { taskId: 'b', start: 20 },
+    ]);
+    expect(normalizeState({ tasks, timer: { taskId: 'a', start: 1 } }).timers).toEqual([{ taskId: 'a', start: 1 }]);
   });
 
   it('reads task types', () => {

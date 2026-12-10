@@ -6,6 +6,7 @@ import {
   summarize,
   trackedBetween,
   trackedByGroup,
+  trackedMs,
   typicalMinutes,
 } from './stats';
 
@@ -59,10 +60,15 @@ describe('trackedBetween', () => {
     expect(trackedBetween([task], 30 * MIN, 120 * MIN)).toBe(30 * MIN);
   });
 
-  it('includes a running timer', () => {
-    const task = makeTask();
-    const timer = { taskId: task.id, start: 100 * MIN };
-    expect(trackedBetween([task], 0, 200 * MIN, timer, 110 * MIN)).toBe(10 * MIN);
+  it('includes every running timer', () => {
+    const a = makeTask();
+    const b = makeTask();
+    const timers = [
+      { taskId: a.id, start: 100 * MIN },
+      { taskId: b.id, start: 105 * MIN },
+    ];
+    expect(trackedBetween([a, b], 0, 200 * MIN, timers, 110 * MIN)).toBe(15 * MIN);
+    expect(trackedMs(b, timers, 110 * MIN)).toBe(5 * MIN);
   });
 });
 

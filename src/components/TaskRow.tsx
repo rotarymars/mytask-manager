@@ -30,13 +30,13 @@ interface Props {
 }
 
 export function TaskRow({ task, showDate, depth = 0, under, fold, match }: Props) {
-  const { tasks, tags, types, modes, timer, settings } = useAppState();
-  const running = timer?.taskId === task.id;
+  const { tasks, tags, types, modes, timers, settings } = useAppState();
+  const running = timers.some((t) => t.taskId === task.id);
   const now = useNow(1000, running);
   const taskTags = tags.filter((t) => task.tagIds.includes(t.id) && !under?.tagIds.includes(t.id));
   const taskModes = modes.filter((m) => task.modeIds.includes(m.id) && !under?.modeIds.includes(m.id));
   const taskType = types.find((t) => t.id === task.typeId);
-  const tracked = trackedMs(task, timer, now);
+  const tracked = trackedMs(task, timers, now);
   const today = todayKey();
   const due = !task.done && task.deadline ? task.deadline : null;
   const sub = progress(tasks, task.id);
@@ -150,7 +150,7 @@ export function TaskRow({ task, showDate, depth = 0, under, fold, match }: Props
       ) : (
         <button
           className="icon-btn task-timer"
-          onClick={() => (running ? stopTimer() : startTimer(task.id))}
+          onClick={() => (running ? stopTimer(task.id) : startTimer(task.id))}
           aria-label={running ? 'Stop timer' : 'Start timer'}
           title={running ? 'Stop timer' : 'Start timer'}
         >

@@ -114,7 +114,7 @@ describe('planDay', () => {
     const late = makeTask({ id: 'late', date: '2026-12-08', modeIds: ['f'], estimate: 30 });
     const missed = makeTask({ id: 'missed', date: thu, start: 420, end: 480, modeIds: ['t', 'f'] });
     const running = makeTask({ id: 'run', date: thu, modeIds: ['f'] });
-    const state = { ...stateWith(week, [late, missed, running]), timer: { taskId: 'run', start: 0 } };
+    const state = { ...stateWith(week, [late, missed, running]), timers: [{ taskId: 'run', start: 0 }] };
     expect(planDay(state, thu, thu, 1003)).toEqual({
       placed: [
         { id: 'missed', date: thu, start: 1020, end: 1080 },

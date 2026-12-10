@@ -114,7 +114,7 @@ export interface AppState {
   modeWeek: ModeDay[];
   modeDays: ModeDay[];
   routines: Routine[];
-  timer: Timer | null;
+  timers: Timer[];
   deleted: Record<string, number>;
   settings: Settings;
 }
