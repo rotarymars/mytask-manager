@@ -1538,6 +1538,44 @@ a.type-label:hover {
   border-color: var(--margin);
 }
 
+.free-slots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: -0.3rem;
+  font-size: 0.85rem;
+}
+
+.free-slots-label {
+  margin-right: 0.2rem;
+  color: var(--pencil);
+}
+
+.slot {
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 6px;
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.slot:hover {
+  border-color: var(--pencil);
+}
+
+.slot[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--hl-soft);
+  font-weight: 600;
+}
+
+.slot.is-late {
+  color: var(--margin);
+}
+
 .time-spent h3,
 .comments h3 {
   display: flex;

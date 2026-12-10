@@ -20,6 +20,7 @@ import { Modal } from './Modal';
 import { TagPicker } from './TagPicker';
 import { TypePicker } from './TypePicker';
 import { ModePicker } from './ModePicker';
+import { FreeSlots } from './FreeSlots';
 import { TaskComments } from './TaskComments';
 
 interface Draft {
@@ -57,6 +58,7 @@ export function TaskEditor({ target }: { target: EditTarget }) {
   const existing = 'id' in target ? findTask(state, target.id) : undefined;
   const routine = existing?.routineId ? state.routines.find((r) => r.id === existing.routineId) : undefined;
   const [draft, setDraft] = useState(() => toDraft(existing ?? ('defaults' in target ? target.defaults : {})));
+  const [lookFrom, setLookFrom] = useState(draft.date);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [extra, setExtra] = useState('');
   const [comment, setComment] = useState('');
@@ -88,6 +90,11 @@ export function TaskEditor({ target }: { target: EditTarget }) {
     (typical.source === 'routine'
       ? 'This routine usually takes'
       : `${state.types.find((t) => t.id === draft.typeId)?.name ?? 'This type'} tasks usually take`);
+
+  const length =
+    start !== null && end !== null && end > start
+      ? end - start
+      : estimate || (typical ? Math.max(15, Math.round(typical.avg / 15) * 15) : 30);
 
   const extraMinutes = parseDuration(extra);
   const trackedTotal = draft.sessions.reduce((sum, x) => sum + x.end - x.start, 0);
@@ -188,7 +195,14 @@ export function TaskEditor({ target }: { target: EditTarget }) {
         <div className="field-row">
           <label className="field">
             <span>Day</span>
-            <input type="date" value={draft.date} onChange={(e) => change('date', e.target.value)} />
+            <input
+              type="date"
+              value={draft.date}
+              onChange={(e) => {
+                change('date', e.target.value);
+                setLookFrom(e.target.value);
+              }}
+            />
           </label>
           <label className="field">
             <span>Deadline</span>
@@ -245,7 +259,20 @@ export function TaskEditor({ target }: { target: EditTarget }) {
             />
           </label>
         </div>
-        {!draft.date && <p className="hint">Pick a day to reserve time for this task.</p>}
+        {draft.modeIds.length > 0 && (
+          <FreeSlots
+            task={{ id: existing?.id ?? '', modeIds: draft.modeIds }}
+            length={length}
+            from={lookFrom}
+            date={draft.date}
+            start={start}
+            deadline={draft.deadline}
+            onPick={(slot) =>
+              setDraft((d) => ({ ...d, date: slot.date, start: formatClock(slot.start), end: formatClock(slot.end) }))
+            }
+          />
+        )}
+        {!draft.date && draft.modeIds.length === 0 && <p className="hint">Pick a day to reserve time for this task.</p>}
         {timeInvalid && <p className="hint is-error">The end time has to be after the start.</p>}
         <section className="time-spent">
           <h3>
