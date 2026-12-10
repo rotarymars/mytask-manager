@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react';
 import { ChartNoAxesColumn, CalendarCheck, CalendarRange, HardDrive, Inbox, Plus, Repeat } from 'lucide-react';
-import { useAppState } from '../store';
+import { useAppState, useLastExport } from '../store';
 import { addTag } from '../actions';
 import { navigate } from '../hooks/useRoute';
 import { tagStyle } from '../lib/colors';
+import { daysBetween, formatAgo, toKey, todayKey } from '../lib/dates';
 
 const links = [
   { page: 'today', label: 'Today', icon: CalendarCheck },
@@ -16,6 +17,10 @@ const links = [
 export function Sidebar({ page, param }: { page: string; param?: string }) {
   const state = useAppState();
   const inboxCount = state.tasks.filter((t) => !t.date && !t.done).length;
+  const exportedAt = useLastExport();
+  const backupDue =
+    (state.tasks.length > 0 || state.routines.length > 0) &&
+    (!exportedAt || daysBetween(toKey(new Date(exportedAt)), todayKey()) >= 7);
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState('');
   const cancelled = useRef(false);
@@ -90,7 +95,12 @@ export function Sidebar({ page, param }: { page: string; param?: string }) {
       </div>
       <a href="#/data" className={'side-data' + (page === 'data' ? ' active' : '')}>
         <HardDrive size={18} aria-hidden />
-        <span className="label">Data</span>
+        <span className="side-data-text">
+          <span className="label">Data</span>
+          {backupDue && (
+            <span className="side-note">{exportedAt ? `Backed up ${formatAgo(exportedAt)}` : 'No backup yet'}</span>
+          )}
+        </span>
       </a>
     </nav>
   );

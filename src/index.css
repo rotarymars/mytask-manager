@@ -214,7 +214,30 @@ h3 {
 }
 
 .side-data svg {
+  flex: none;
   color: var(--pencil);
+}
+
+.side-data-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.3;
+}
+
+.side-note {
+  font-size: 0.8rem;
+  color: var(--pencil);
+}
+
+.side-note::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 0.4rem 1px 0;
+  border-radius: 50%;
+  background: var(--margin);
 }
 
 .side-data:hover {
@@ -1381,7 +1404,30 @@ a.tag {
   }
 
   .side-data {
+    position: relative;
     flex: 1;
+    margin: 0;
+  }
+
+  .side-data-text {
+    align-items: center;
+  }
+
+  .side-note {
+    position: absolute;
+    top: 0.3rem;
+    left: calc(50% + 6px);
+    width: 7px;
+    height: 7px;
+    overflow: hidden;
+    font-size: 0;
+  }
+
+  .side-note::before {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
     margin: 0;
   }
 

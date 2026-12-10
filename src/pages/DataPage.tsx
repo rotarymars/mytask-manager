@@ -4,15 +4,8 @@ import { setState, useAppState, useLastExport, markExported } from '../store';
 import { backupJson, backupZip, download, readBackup, type Backup } from '../lib/backup';
 import { emptyState } from '../lib/normalize';
 import { mergeStates } from '../lib/merge';
-import { todayKey } from '../lib/dates';
+import { formatAgo, todayKey } from '../lib/dates';
 import { ImportDialog } from '../components/ImportDialog';
-
-function ago(ts: number) {
-  const days = Math.floor((Date.now() - ts) / 86_400_000);
-  if (days === 0) return 'today';
-  if (days === 1) return 'yesterday';
-  return `${days} days ago`;
-}
 
 export function DataPage() {
   const state = useAppState();
@@ -78,7 +71,7 @@ export function DataPage() {
           <button className="btn" onClick={exportJson}>
             Export .json
           </button>
-          <span className="muted">{exportedAt ? `Last export ${ago(exportedAt)}` : 'Not exported yet'}</span>
+          <span className="muted">{exportedAt ? `Last backup ${formatAgo(exportedAt)}` : 'No backup yet'}</span>
         </div>
       </section>
 

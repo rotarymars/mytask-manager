@@ -86,6 +86,17 @@ export function addDays(key: DateKey, n: number): DateKey {
   return toKey(d);
 }
 
+export function daysBetween(from: DateKey, to: DateKey) {
+  return Math.round((parseKey(to).getTime() - parseKey(from).getTime()) / 86_400_000);
+}
+
+export function formatAgo(ts: number) {
+  const days = daysBetween(toKey(new Date(ts)), todayKey());
+  if (days <= 0) return 'today';
+  if (days === 1) return 'yesterday';
+  return `${days} days ago`;
+}
+
 export function isDateKey(value: unknown): value is DateKey {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && toKey(parseKey(value)) === value;
 }
