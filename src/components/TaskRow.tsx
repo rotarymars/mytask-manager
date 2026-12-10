@@ -2,8 +2,13 @@ import type { Task } from '../types';
 import { toggleDone } from '../actions';
 import { openTask } from '../ui';
 import { formatDuration } from '../lib/dates';
+import { useAppState } from '../store';
+import { TagList } from './TagList';
 
 export function TaskRow({ task }: { task: Task }) {
+  const { tags } = useAppState();
+  const taskTags = tags.filter((t) => task.tagIds.includes(t.id));
+
   return (
     <li className={'task' + (task.done ? ' is-done' : '')}>
       <label className="check">
@@ -18,6 +23,7 @@ export function TaskRow({ task }: { task: Task }) {
         <span className="title-text">{task.title}</span>
         {task.notes && <span className="task-notes">{task.notes}</span>}
       </button>
+      <TagList tags={taskTags} />
       <span className="task-meta">{task.estimate ? `~${formatDuration(task.estimate)}` : ''}</span>
     </li>
   );

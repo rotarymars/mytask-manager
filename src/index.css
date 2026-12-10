@@ -9,6 +9,7 @@
   --pen: #2d5bd7;
   --hl: #ffe45e;
   --hl-soft: color-mix(in srgb, var(--hl) 80%, transparent);
+  --hl-strength: 75%;
   --margin-x: 2.75rem;
   --font: 'Recursive Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color-scheme: light;
@@ -26,6 +27,7 @@
     --pen: #86a9ff;
     --hl: #e9cb4c;
     --hl-soft: color-mix(in srgb, var(--hl) 38%, transparent);
+    --hl-strength: 32%;
     color-scheme: dark;
   }
 }
@@ -217,7 +219,7 @@ h3 {
 
 .task {
   display: grid;
-  grid-template-columns: var(--margin-x) minmax(0, 1fr) auto;
+  grid-template-columns: var(--margin-x) minmax(0, 1fr) auto auto;
   align-items: center;
   min-height: 2.9rem;
   border-bottom: 1px solid var(--rule);
@@ -367,6 +369,58 @@ h3 {
 
 .sheet-section[open] > summary::after {
   transform: rotate(45deg);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.3rem;
+  padding-right: 0.6rem;
+}
+
+.tag,
+.tag-toggle {
+  padding: 0.05rem 0.4rem;
+  border-radius: 2px 7px 3px 6px;
+  background: color-mix(in srgb, var(--tag) var(--hl-strength), transparent);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.tag-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.tag-toggle {
+  border: 1px dashed var(--rule-strong);
+  background: none;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.tag-toggle[aria-pressed='true'] {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--tag) var(--hl-strength), transparent);
+}
+
+.tag-new {
+  flex: 1 1 8rem;
+  min-width: 6rem;
+  padding: 0.2rem 0.3rem;
+  border: 0;
+  border-bottom: 1px dashed var(--rule-strong);
+  background: none;
+  font-size: 0.85rem;
+  outline: none;
+}
+
+.tag-new:focus {
+  border-bottom-color: var(--pen);
 }
 
 .btn {

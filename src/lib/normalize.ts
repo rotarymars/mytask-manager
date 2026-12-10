@@ -1,4 +1,5 @@
-import type { AppState, Task } from '../types';
+import type { AppState, Tag, Task } from '../types';
+import { TAG_COLORS } from './colors';
 
 type Obj = Record<string, unknown>;
 
@@ -12,12 +13,24 @@ function list<T>(v: unknown, fn: (item: unknown) => T | null): T[] {
   return v.map(fn).filter((x): x is T => x !== null);
 }
 
+const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+
+function tag(v: unknown): Tag | null {
+  if (!isObj(v) || typeof v.id !== 'string') return null;
+  return {
+    id: v.id,
+    name: str(v.name) || 'tag',
+    color: typeof v.color === 'string' && /^#[0-9a-f]{6}$/i.test(v.color) ? v.color : TAG_COLORS[0],
+  };
+}
+
 function task(v: unknown): Task | null {
   if (!isObj(v) || typeof v.id !== 'string') return null;
   return {
     id: v.id,
     title: str(v.title),
     notes: str(v.notes),
+    tagIds: strings(v.tagIds),
     date: dateKey(v.date),
     estimate: num(v.estimate),
     done: v.done === true,
@@ -27,10 +40,13 @@ function task(v: unknown): Task | null {
 }
 
 export function emptyState(): AppState {
-  return { version: 1, tasks: [] };
+  return { version: 1, tasks: [], tags: [] };
 }
 
 export function normalizeState(raw: unknown): AppState {
   const o = isObj(raw) ? raw : {};
-  return { version: 1, tasks: list(o.tasks, task) };
+  const tags = list(o.tags, tag);
+  const tagIds = new Set(tags.map((t) => t.id));
+  const tasks = list(o.tasks, task).map((t) => ({ ...t, tagIds: t.tagIds.filter((id) => tagIds.has(id)) }));
+  return { version: 1, tasks, tags };
 }

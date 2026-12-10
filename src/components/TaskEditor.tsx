@@ -5,10 +5,12 @@ import { closeEditor, type EditTarget } from '../ui';
 import { addTask, deleteTask, updateTask } from '../actions';
 import { formatDuration, parseDuration } from '../lib/dates';
 import { Modal } from './Modal';
+import { TagPicker } from './TagPicker';
 
 interface Draft {
   title: string;
   notes: string;
+  tagIds: string[];
   date: string;
   estimate: string;
 }
@@ -17,6 +19,7 @@ function toDraft(t: Partial<Task>): Draft {
   return {
     title: t.title ?? '',
     notes: t.notes ?? '',
+    tagIds: t.tagIds ?? [],
     date: t.date ?? '',
     estimate: t.estimate ? formatDuration(t.estimate) : '',
   };
@@ -39,7 +42,13 @@ export function TaskEditor({ target }: { target: EditTarget }) {
     e?.preventDefault();
     const title = draft.title.trim();
     if (!title || estimateInvalid) return;
-    const fields = { title, notes: draft.notes, date: draft.date || null, estimate: estimate || null };
+    const fields = {
+      title,
+      notes: draft.notes,
+      tagIds: draft.tagIds,
+      date: draft.date || null,
+      estimate: estimate || null,
+    };
     if (existing) updateTask(existing.id, fields);
     else addTask(fields);
     closeEditor();
@@ -77,6 +86,7 @@ export function TaskEditor({ target }: { target: EditTarget }) {
           aria-label="Notes"
           rows={3}
         />
+        <TagPicker value={draft.tagIds} onChange={(ids) => change('tagIds', ids)} />
         <div className="field-row">
           <label className="field">
             <span>Day</span>
