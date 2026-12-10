@@ -15,6 +15,7 @@ import { RoutinesPage } from './pages/RoutinesPage';
 import { WeekPage } from './pages/WeekPage';
 import { StatsPage } from './pages/StatsPage';
 import { TagPage } from './pages/TagPage';
+import { TypePage } from './pages/TypePage';
 import { SettingsPage } from './pages/SettingsPage';
 
 function useTheme(theme: Theme) {
@@ -34,6 +35,7 @@ export default function App() {
   useTheme(useAppState().settings.theme);
   const today = useToday();
   const day = isDateKey(param) ? param : today;
+  const active = page === 'types' ? 'stats' : page === 'day' && day === today ? 'today' : page;
 
   function content() {
     switch (page) {
@@ -47,6 +49,8 @@ export default function App() {
         return <StatsPage />;
       case 'tags':
         return <TagPage id={param ?? ''} />;
+      case 'types':
+        return <TypePage id={param ?? ''} />;
       case 'settings':
         return <SettingsPage />;
       default:
@@ -56,7 +60,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <Sidebar page={page === 'day' && day === today ? 'today' : page} param={param} />
+      <Sidebar page={active} param={param} />
       <main className="main">
         <SaveWarning />
         <TimerBar />

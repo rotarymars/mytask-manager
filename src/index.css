@@ -466,6 +466,37 @@ a.tag {
   text-decoration: none;
 }
 
+a.type-label {
+  text-decoration: none;
+}
+
+a.type-label:hover {
+  border-color: var(--ink);
+}
+
+.type-title {
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 0.5rem;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  background: none;
+  font-size: 2.4rem;
+  font-weight: 750;
+  font-variation-settings: 'CASL' 1;
+  line-height: 1.25;
+  outline-offset: 4px;
+}
+
+.type-sub {
+  flex-basis: 100%;
+  margin: -0.4rem 0 0;
+}
+
+.history-tags {
+  width: 1%;
+}
+
 .history th {
   white-space: normal;
 }
@@ -1660,6 +1691,10 @@ a.tag {
 
   .history .bar-col {
     width: auto;
+  }
+
+  .history-tags {
+    display: none;
   }
 
   .history .bar-track {
