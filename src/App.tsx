@@ -4,6 +4,7 @@ import { useToday } from './hooks/useToday';
 import { Sidebar } from './components/Sidebar';
 import { Dialogs } from './components/Dialogs';
 import { TimerBar } from './components/TimerBar';
+import { SaveWarning } from './components/SaveWarning';
 import { DayPage } from './pages/DayPage';
 import { InboxPage } from './pages/InboxPage';
 import { RoutinesPage } from './pages/RoutinesPage';
@@ -40,6 +41,7 @@ export default function App() {
     <div className="app">
       <Sidebar page={page === 'day' && day === today ? 'today' : page} param={param} />
       <main className="main">
+        <SaveWarning />
         <TimerBar />
         {content()}
       </main>

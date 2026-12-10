@@ -465,6 +465,18 @@ a.tag {
   width: 40%;
 }
 
+.save-warning {
+  max-width: 880px;
+  margin: 0 0 1.25rem;
+  padding: 0.6rem 0.9rem;
+  border-left: 3px solid var(--margin);
+  background: color-mix(in srgb, var(--margin) 10%, var(--paper));
+}
+
+.save-warning a {
+  color: var(--pen);
+}
+
 .narrow {
   max-width: 640px;
 }

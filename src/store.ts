@@ -6,19 +6,37 @@ import { mergeStates } from './lib/merge';
 const KEY = 'mytask-manager';
 const EXPORT_KEY = `${KEY}:last-export`;
 
+function read(key: string) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function write(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function load(): AppState {
-  const raw = localStorage.getItem(KEY);
+  const raw = read(KEY);
   if (!raw) return emptyState();
   try {
     return normalizeState(JSON.parse(raw));
   } catch {
-    localStorage.setItem(`${KEY}:broken:${Date.now()}`, raw);
+    write(`${KEY}:broken:${Date.now()}`, raw);
     return emptyState();
   }
 }
 
 let state = load();
-let exportedAt = Number(localStorage.getItem(EXPORT_KEY)) || null;
+let exportedAt = Number(read(EXPORT_KEY)) || null;
+let saveFailed = false;
 const listeners = new Set<() => void>();
 let saveTimer: number | undefined;
 
@@ -29,7 +47,11 @@ function emit() {
 function save() {
   window.clearTimeout(saveTimer);
   saveTimer = undefined;
-  localStorage.setItem(KEY, JSON.stringify(state));
+  const failed = !write(KEY, JSON.stringify(state));
+  if (failed !== saveFailed) {
+    saveFailed = failed;
+    emit();
+  }
 }
 
 function flush() {
@@ -64,9 +86,13 @@ export function useLastExport() {
   return useSyncExternalStore(subscribe, () => exportedAt);
 }
 
+export function useSaveFailed() {
+  return useSyncExternalStore(subscribe, () => saveFailed);
+}
+
 export function markExported() {
   exportedAt = Date.now();
-  localStorage.setItem(EXPORT_KEY, String(exportedAt));
+  write(EXPORT_KEY, String(exportedAt));
   emit();
 }
 
