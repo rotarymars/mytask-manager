@@ -1,18 +1,14 @@
 import { useSyncExternalStore } from 'react';
-import type { AppState, Task } from './types';
+import type { AppState } from './types';
+import { emptyState, normalizeState } from './lib/normalize';
 
 const KEY = 'mytask-manager';
-
-function emptyState(): AppState {
-  return { version: 1, tasks: [] };
-}
 
 function load(): AppState {
   const raw = localStorage.getItem(KEY);
   if (!raw) return emptyState();
   try {
-    const parsed = JSON.parse(raw);
-    return { ...emptyState(), tasks: Array.isArray(parsed.tasks) ? (parsed.tasks as Task[]) : [] };
+    return normalizeState(JSON.parse(raw));
   } catch {
     localStorage.setItem(`${KEY}:broken:${Date.now()}`, raw);
     return emptyState();

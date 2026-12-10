@@ -3,7 +3,9 @@ export type DateKey = string;
 export interface Task {
   id: string;
   title: string;
+  notes: string;
   date: DateKey | null;
+  estimate: number | null;
   done: boolean;
   doneAt: number | null;
   createdAt: number;

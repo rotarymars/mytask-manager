@@ -1,6 +1,7 @@
-import { Trash2 } from 'lucide-react';
 import type { Task } from '../types';
-import { deleteTask, toggleDone } from '../actions';
+import { toggleDone } from '../actions';
+import { openTask } from '../ui';
+import { formatDuration } from '../lib/dates';
 
 export function TaskRow({ task }: { task: Task }) {
   return (
@@ -13,12 +14,11 @@ export function TaskRow({ task }: { task: Task }) {
           aria-label={task.done ? 'Mark as not done' : 'Mark as done'}
         />
       </label>
-      <span className="task-title">
+      <button className="task-title" onClick={() => openTask(task.id)}>
         <span className="title-text">{task.title}</span>
-      </span>
-      <button className="icon-btn" onClick={() => deleteTask(task.id)} aria-label="Delete task">
-        <Trash2 size={16} />
+        {task.notes && <span className="task-notes">{task.notes}</span>}
       </button>
+      <span className="task-meta">{task.estimate ? `~${formatDuration(task.estimate)}` : ''}</span>
     </li>
   );
 }

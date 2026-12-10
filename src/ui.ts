@@ -1,0 +1,31 @@
+import { useSyncExternalStore } from 'react';
+import type { Task } from './types';
+
+export type EditTarget = { id: string } | { defaults: Partial<Task> };
+
+interface UIState {
+  editing: EditTarget | null;
+}
+
+let ui: UIState = { editing: null };
+const listeners = new Set<() => void>();
+
+function set(patch: Partial<UIState>) {
+  ui = { ...ui, ...patch };
+  listeners.forEach((l) => l());
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+export function useUI() {
+  return useSyncExternalStore(subscribe, () => ui);
+}
+
+export const openTask = (id: string) => set({ editing: { id } });
+export const newTask = (defaults: Partial<Task> = {}) => set({ editing: { defaults } });
+export const closeEditor = () => set({ editing: null });

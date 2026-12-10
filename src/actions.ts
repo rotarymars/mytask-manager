@@ -5,7 +5,9 @@ import { uid } from './lib/id';
 export function addTask(fields: Partial<Task> & { title: string }) {
   const task: Task = {
     id: uid(),
+    notes: '',
     date: null,
+    estimate: null,
     done: false,
     doneAt: null,
     createdAt: Date.now(),
@@ -13,6 +15,10 @@ export function addTask(fields: Partial<Task> & { title: string }) {
   };
   setState((s) => ({ ...s, tasks: [...s.tasks, task] }));
   return task.id;
+}
+
+export function updateTask(id: string, patch: Partial<Task>) {
+  setState((s) => ({ ...s, tasks: s.tasks.map((t) => (t.id === id ? { ...t, ...patch } : t)) }));
 }
 
 export function toggleDone(id: string) {

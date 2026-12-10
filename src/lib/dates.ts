@@ -27,3 +27,22 @@ export function formatDate(key: DateKey) {
   const d = parseKey(key);
   return d.getFullYear() === new Date().getFullYear() ? dateFmt.format(d) : dateYearFmt.format(d);
 }
+
+export function formatDuration(minutes: number): string {
+  const total = Math.round(minutes);
+  if (total < 60) return `${total}m`;
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  return m ? `${h}h ${m}m` : `${h}h`;
+}
+
+export function parseDuration(input: string): number | null {
+  const s = input.trim().toLowerCase().replace(/\s+/g, '');
+  if (!s) return null;
+  let m: RegExpExecArray | null;
+  if ((m = /^(\d+)(?:m|min)?$/.exec(s))) return +m[1];
+  if ((m = /^(\d+(?:\.\d+)?)h$/.exec(s))) return Math.round(+m[1] * 60);
+  if ((m = /^(\d+)h(\d+)m?$/.exec(s))) return +m[1] * 60 + +m[2];
+  if ((m = /^(\d+):(\d{2})$/.exec(s))) return +m[1] * 60 + +m[2];
+  return null;
+}
