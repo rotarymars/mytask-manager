@@ -1,0 +1,114 @@
+.timeline {
+  --hour-h: 46px;
+  overflow-y: auto;
+  border-top: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.tl-grid {
+  position: relative;
+  display: flex;
+  height: calc(var(--hours) * var(--hour-h));
+  margin: 0.6rem 0;
+}
+
+.tl-hours {
+  position: relative;
+  flex: none;
+  width: 3rem;
+}
+
+.tl-hours span {
+  position: absolute;
+  right: 0.5rem;
+  transform: translateY(-50%);
+  font-size: 0.75rem;
+  color: var(--pencil);
+}
+
+.tl-day {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  border-left: 1px solid var(--rule);
+  background-image:
+    linear-gradient(var(--rule) 1px, transparent 1px),
+    linear-gradient(color-mix(in srgb, var(--rule) 45%, transparent) 1px, transparent 1px);
+  background-size:
+    100% var(--hour-h),
+    100% calc(var(--hour-h) / 2);
+}
+
+.tl-block {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.05rem;
+  overflow: hidden;
+  padding: 0.2rem 0.45rem;
+  border: 0;
+  border-left: 3px solid var(--tag);
+  border-radius: 2px 6px 6px 2px;
+  background: color-mix(in srgb, var(--tag) var(--hl-strength), transparent);
+  background-clip: padding-box;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--paper) 70%, transparent);
+  text-align: left;
+  font-size: 0.82rem;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.tl-block-title {
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tl-block-time {
+  flex: none;
+  white-space: nowrap;
+  font-size: 0.72rem;
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
+}
+
+.tl-block.is-short {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+  padding-block: 0;
+}
+
+.tl-block.is-short .tl-block-title {
+  flex: 0 1 auto;
+}
+
+.tl-block.is-done .tl-block-title {
+  text-decoration: line-through;
+}
+
+.tl-block.is-done {
+  opacity: 0.55;
+}
+
+.tl-now {
+  position: absolute;
+  left: -4px;
+  right: 0;
+  height: 0;
+  border-top: 2px solid var(--margin);
+  pointer-events: none;
+}
+
+.tl-now::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--margin);
+}

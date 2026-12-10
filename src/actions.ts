@@ -9,6 +9,8 @@ export function addTask(fields: Partial<Task> & { title: string }) {
     notes: '',
     tagIds: [],
     date: null,
+    start: null,
+    end: null,
     estimate: null,
     done: false,
     doneAt: null,

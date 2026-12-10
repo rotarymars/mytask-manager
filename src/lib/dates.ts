@@ -65,3 +65,17 @@ export function formatClockTime(ts: number): string {
   const d = new Date(ts);
   return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
+
+export function formatClock(minutes: number): string {
+  const m = Math.round(minutes);
+  return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+}
+
+export function parseClock(input: string): number | null {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(input.trim());
+  if (!m) return null;
+  const h = +m[1];
+  const min = +m[2];
+  if (h > 24 || min > 59 || (h === 24 && min > 0)) return null;
+  return h * 60 + min;
+}

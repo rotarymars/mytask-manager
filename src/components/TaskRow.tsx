@@ -2,7 +2,7 @@ import { Pause, Play } from 'lucide-react';
 import type { Task } from '../types';
 import { startTimer, stopTimer, toggleDone } from '../actions';
 import { openTask } from '../ui';
-import { formatDuration, formatElapsed, formatTracked } from '../lib/dates';
+import { formatClock, formatDuration, formatElapsed, formatTracked } from '../lib/dates';
 import { trackedMs } from '../lib/stats';
 import { useAppState } from '../store';
 import { useNow } from '../hooks/useNow';
@@ -31,8 +31,11 @@ export function TaskRow({ task }: { task: Task }) {
         />
       </label>
       <button className="task-title" onClick={() => openTask(task.id)}>
-        <span className="title-text">{task.title}</span>
-        {task.notes && <span className="task-notes">{task.notes}</span>}
+        <span className="task-when">{task.start !== null ? formatClock(task.start) : ''}</span>
+        <span className="task-text">
+          <span className="title-text">{task.title}</span>
+          {task.notes && <span className="task-notes">{task.notes}</span>}
+        </span>
       </button>
       <TagList tags={taskTags} />
       <span className="task-meta">{meta}</span>

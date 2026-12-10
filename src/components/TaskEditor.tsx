@@ -4,7 +4,15 @@ import type { Session, Task } from '../types';
 import { useAppState } from '../store';
 import { closeEditor, type EditTarget } from '../ui';
 import { addTask, deleteTask, updateTask } from '../actions';
-import { formatClockTime, formatDuration, formatElapsed, formatTracked, parseDuration } from '../lib/dates';
+import {
+  formatClock,
+  formatClockTime,
+  formatDuration,
+  formatElapsed,
+  formatTracked,
+  parseClock,
+  parseDuration,
+} from '../lib/dates';
 import { useNow } from '../hooks/useNow';
 import { Modal } from './Modal';
 import { TagPicker } from './TagPicker';
@@ -14,6 +22,8 @@ interface Draft {
   notes: string;
   tagIds: string[];
   date: string;
+  start: string;
+  end: string;
   estimate: string;
   sessions: Session[];
 }
@@ -24,6 +34,8 @@ function toDraft(t: Partial<Task>): Draft {
     notes: t.notes ?? '',
     tagIds: t.tagIds ?? [],
     date: t.date ?? '',
+    start: t.start != null ? formatClock(t.start) : '',
+    end: t.end != null ? formatClock(t.end) : '',
     estimate: t.estimate ? formatDuration(t.estimate) : '',
     sessions: t.sessions ?? [],
   };
@@ -40,6 +52,10 @@ export function TaskEditor({ target }: { target: EditTarget }) {
 
   const estimate = parseDuration(draft.estimate);
   const estimateInvalid = draft.estimate.trim() !== '' && estimate === null;
+  const start = draft.date ? parseClock(draft.start) : null;
+  let end = draft.date ? parseClock(draft.end) : null;
+  if (start !== null && end === null) end = Math.min(start + (estimate || 30), 24 * 60);
+  const timeInvalid = start !== null && end !== null && end <= start;
 
   function change<K extends keyof Draft>(key: K, value: Draft[K]) {
     setDraft((d) => ({ ...d, [key]: value }));
@@ -58,12 +74,14 @@ export function TaskEditor({ target }: { target: EditTarget }) {
   function save(e?: React.FormEvent) {
     e?.preventDefault();
     const title = draft.title.trim();
-    if (!title || estimateInvalid) return;
+    if (!title || estimateInvalid || timeInvalid) return;
     const fields = {
       title,
       notes: draft.notes,
       tagIds: draft.tagIds,
       date: draft.date || null,
+      start: start !== null ? start : null,
+      end: start !== null ? end : null,
       estimate: estimate || null,
       sessions: draft.sessions,
     };
@@ -120,6 +138,31 @@ export function TaskEditor({ target }: { target: EditTarget }) {
             />
           </label>
         </div>
+        <div className="field-row">
+          <label className="field">
+            <span>Reserve from</span>
+            <input
+              type="time"
+              step={300}
+              value={draft.start}
+              onChange={(e) => change('start', e.target.value)}
+              disabled={!draft.date}
+            />
+          </label>
+          <label className="field">
+            <span>Until</span>
+            <input
+              type="time"
+              step={300}
+              value={draft.end}
+              onChange={(e) => change('end', e.target.value)}
+              disabled={!draft.date}
+              aria-invalid={timeInvalid}
+            />
+          </label>
+        </div>
+        {!draft.date && <p className="hint">Pick a day to reserve time for this task.</p>}
+        {timeInvalid && <p className="hint is-error">The end time has to be after the start.</p>}
         <section className="time-spent">
           <h3>
             Time spent <span>{formatTracked(trackedTotal)}</span>
@@ -136,7 +179,12 @@ export function TaskEditor({ target }: { target: EditTarget }) {
                   <button
                     type="button"
                     className="icon-btn"
-                    onClick={() => change('sessions', draft.sessions.filter((_, j) => j !== i))}
+                    onClick={() =>
+                      change(
+                        'sessions',
+                        draft.sessions.filter((_, j) => j !== i),
+                      )
+                    }
                     aria-label="Remove this entry"
                   >
                     <X size={14} />
@@ -181,7 +229,11 @@ export function TaskEditor({ target }: { target: EditTarget }) {
           <button type="button" className="btn" onClick={closeEditor}>
             Cancel
           </button>
-          <button type="submit" className="btn btn-primary" disabled={!draft.title.trim() || estimateInvalid}>
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={!draft.title.trim() || estimateInvalid || timeInvalid}
+          >
             {existing ? 'Save' : 'Add task'}
           </button>
         </footer>

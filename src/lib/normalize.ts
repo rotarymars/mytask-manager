@@ -37,14 +37,25 @@ function timer(v: unknown): Timer | null {
   return start === null ? null : { taskId: v.taskId, start };
 }
 
+const minute = (v: unknown) => {
+  const n = num(v);
+  return n !== null && n >= 0 && n <= 1440 ? Math.round(n) : null;
+};
+
 function task(v: unknown): Task | null {
   if (!isObj(v) || typeof v.id !== 'string') return null;
+  const date = dateKey(v.date);
+  let start = minute(v.start);
+  let end = minute(v.end);
+  if (!date || start === null || end === null || end <= start) start = end = null;
   return {
     id: v.id,
     title: str(v.title),
     notes: str(v.notes),
     tagIds: strings(v.tagIds),
-    date: dateKey(v.date),
+    date,
+    start,
+    end,
     estimate: num(v.estimate),
     done: v.done === true,
     doneAt: num(v.doneAt),

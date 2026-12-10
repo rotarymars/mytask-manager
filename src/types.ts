@@ -17,6 +17,8 @@ export interface Task {
   notes: string;
   tagIds: string[];
   date: DateKey | null;
+  start: number | null;
+  end: number | null;
   estimate: number | null;
   done: boolean;
   doneAt: number | null;
