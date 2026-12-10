@@ -101,3 +101,7 @@ export function dayBounds(key: DateKey): [number, number] {
   const end = parseKey(addDays(key, 1));
   return [start.getTime(), end.getTime()];
 }
+
+export function startOfWeek(key: DateKey, weekStart = 1): DateKey {
+  return addDays(key, -((parseKey(key).getDay() - weekStart + 7) % 7));
+}

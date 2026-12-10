@@ -14,6 +14,7 @@ interface Props {
   tasks: Task[];
   startHour?: number;
   endHour?: number;
+  header?: (day: DateKey) => React.ReactNode;
 }
 
 type Block = Task & { start: number; end: number };
@@ -46,7 +47,7 @@ function plannedLength(task: Task) {
   return task.estimate || 30;
 }
 
-export function Timeline({ days, tasks, startHour = 6, endHour = 24 }: Props) {
+export function Timeline({ days, tasks, startHour = 6, endHour = 24, header }: Props) {
   const { tags } = useAppState();
   const now = useNow(60_000);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -67,7 +68,10 @@ export function Timeline({ days, tasks, startHour = 6, endHour = 24 }: Props) {
     if (!el) return;
     const d = new Date();
     const focus = days.includes(todayKey()) ? d.getHours() * 60 + d.getMinutes() - 60 : 8 * 60;
-    el.scrollTop = (Math.max(0, focus - first) / total) * el.scrollHeight;
+    const grid = el.querySelector<HTMLElement>('.tl-grid')!;
+    const head = el.querySelector<HTMLElement>('.tl-head');
+    el.scrollTop =
+      grid.offsetTop - (head?.offsetHeight ?? 0) + (Math.max(0, focus - first) / total) * grid.offsetHeight;
   }, []);
 
   function slotAt(e: { clientX: number; clientY: number }) {
@@ -198,7 +202,17 @@ export function Timeline({ days, tasks, startHour = 6, endHour = 24 }: Props) {
   const nowMinutes = nowDate.getHours() * 60 + nowDate.getMinutes();
 
   return (
-    <div className={'timeline' + (drag ? ' is-dragging' : '')} ref={scrollRef}>
+    <div className={'timeline' + (drag ? ' is-dragging' : '') + (days.length > 1 ? ' is-multi' : '')} ref={scrollRef}>
+      {header && (
+        <div className="tl-head">
+          <div className="tl-corner" />
+          {days.map((day) => (
+            <div key={day} className={'tl-head-day' + (day === today ? ' is-today' : '')}>
+              {header(day)}
+            </div>
+          ))}
+        </div>
+      )}
       <div className="tl-grid" style={{ '--hours': endHour - startHour } as React.CSSProperties}>
         <div className="tl-hours" aria-hidden>
           {hours.map((h) => (

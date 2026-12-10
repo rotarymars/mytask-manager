@@ -1,8 +1,43 @@
 .timeline {
   --hour-h: 46px;
-  overflow-y: auto;
+  position: relative;
+  overflow: auto;
   border-top: 1px solid var(--rule-strong);
   border-bottom: 1px solid var(--rule-strong);
+}
+
+.tl-head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.tl-corner {
+  flex: none;
+  width: 3rem;
+}
+
+.tl-head-day {
+  flex: 1;
+  min-width: 0;
+  padding: 0.4rem 0.35rem 0.5rem;
+  border-left: 1px solid var(--rule);
+}
+
+.timeline.is-multi .tl-grid,
+.timeline.is-multi .tl-head {
+  min-width: 760px;
+}
+
+.timeline.is-multi .tl-hours,
+.timeline.is-multi .tl-corner {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  background: var(--paper);
 }
 
 .tl-grid {

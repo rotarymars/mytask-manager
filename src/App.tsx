@@ -7,18 +7,32 @@ import { TimerBar } from './components/TimerBar';
 import { DayPage } from './pages/DayPage';
 import { InboxPage } from './pages/InboxPage';
 import { RoutinesPage } from './pages/RoutinesPage';
+import { WeekPage } from './pages/WeekPage';
 
 export default function App() {
   const [page = 'today', param] = useRoute();
   const today = useToday();
-  const day = page === 'day' && isDateKey(param) ? param : today;
+  const day = isDateKey(param) ? param : today;
+
+  function content() {
+    switch (page) {
+      case 'inbox':
+        return <InboxPage />;
+      case 'routines':
+        return <RoutinesPage />;
+      case 'week':
+        return <WeekPage date={day} />;
+      default:
+        return <DayPage key={day} date={day} />;
+    }
+  }
 
   return (
     <div className="app">
       <Sidebar page={page === 'day' && day === today ? 'today' : page} />
       <main className="main">
         <TimerBar />
-        {page === 'inbox' ? <InboxPage /> : page === 'routines' ? <RoutinesPage /> : <DayPage key={day} date={day} />}
+        {content()}
       </main>
       <Dialogs />
     </div>

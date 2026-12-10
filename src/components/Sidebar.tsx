@@ -1,8 +1,9 @@
-import { CalendarCheck, Inbox, Repeat } from 'lucide-react';
+import { CalendarCheck, CalendarRange, Inbox, Repeat } from 'lucide-react';
 import { useAppState } from '../store';
 
 const links = [
   { page: 'today', label: 'Today', icon: CalendarCheck },
+  { page: 'week', label: 'Week', icon: CalendarRange },
   { page: 'inbox', label: 'Inbox', icon: Inbox },
   { page: 'routines', label: 'Routines', icon: Repeat },
 ];
