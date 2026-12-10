@@ -105,7 +105,7 @@ export function TypePage({ id }: { id: string }) {
                 <tr key={task.id}>
                   <td className="muted">{formatShort(toKey(new Date(task.doneAt!)))}</td>
                   <th scope="row">{task.title}</th>
-                  <td className="history-tags">
+                  <td className="history-label">
                     <TagList tags={state.tags.filter((t) => task.tagIds.includes(t.id))} />
                   </td>
                   <td className="bar-col">

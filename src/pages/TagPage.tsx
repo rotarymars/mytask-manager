@@ -4,9 +4,11 @@ import { useAppState } from '../store';
 import { deleteTag, updateTag } from '../actions';
 import { navigate } from '../hooks/useRoute';
 import { TAG_COLORS, tagStyle } from '../lib/colors';
-import { formatDuration, formatShort, toKey } from '../lib/dates';
-import { completedWithTime, describeEstimate, summarize } from '../lib/stats';
+import { formatDuration, formatShort, formatTracked, toKey } from '../lib/dates';
+import { completedWithTime, groupBy, summarize, trackedBetween } from '../lib/stats';
 import { TaskList } from '../components/TaskList';
+import { StatsTable, type Row } from '../components/StatsTable';
+import { TypeLabel } from '../components/TypeLabel';
 
 function TagHeader({ tag }: { tag: Tag }) {
   const [name, setName] = useState(tag.name);
@@ -72,9 +74,15 @@ export function TagPage({ id }: { id: string }) {
     );
   }
 
+  const now = Date.now();
   const tagged = state.tasks.filter((t) => t.tagIds.includes(tag.id));
   const done = completedWithTime(tagged).sort((a, b) => (b.task.doneAt ?? 0) - (a.task.doneAt ?? 0));
-  const summary = summarize(done);
+  const byType = groupBy(done, (t) => (t.typeId ? [t.typeId] : []));
+  const typeRows: Row[] = state.types
+    .filter((type) => byType.has(type.id))
+    .map((type) => ({ key: type.id, label: <TypeLabel type={type} />, summary: summarize(byType.get(type.id)!) }))
+    .sort((a, b) => b.summary.total - a.summary.total);
+  const types = new Map(state.types.map((t) => [t.id, t]));
   const recent = done.slice(0, 15);
   const longest = Math.max(...recent.map((r) => r.minutes), 1);
   const open = tagged
@@ -86,22 +94,28 @@ export function TagPage({ id }: { id: string }) {
       <TagHeader key={tag.id} tag={tag} />
       <dl className="figures">
         <div>
-          <dt>Finished with time</dt>
-          <dd>{summary.count}</dd>
+          <dt>Tasks done</dt>
+          <dd>{tagged.filter((t) => t.done).length}</dd>
         </div>
         <div>
-          <dt>Average</dt>
-          <dd>{summary.count ? formatDuration(summary.avg) : '–'}</dd>
+          <dt>Time tracked</dt>
+          <dd>{formatTracked(trackedBetween(tagged, 0, now))}</dd>
         </div>
         <div>
-          <dt>Median</dt>
-          <dd>{summary.count ? formatDuration(summary.median) : '–'}</dd>
+          <dt>Last 7 days</dt>
+          <dd>{formatTracked(trackedBetween(tagged, now - 7 * 86_400_000, now))}</dd>
         </div>
         <div>
-          <dt>Compared to estimates</dt>
-          <dd>{describeEstimate(summary.estimateRatio) || '–'}</dd>
+          <dt>Open tasks</dt>
+          <dd>{open.length}</dd>
         </div>
       </dl>
+
+      <StatsTable
+        caption="By type"
+        rows={typeRows}
+        empty="Give the tasks here a type, like problem set or reading, to see how long each kind takes."
+      />
 
       <section className="stats-section">
         <h2 className="section-title">Recent</h2>
@@ -114,6 +128,9 @@ export function TagPage({ id }: { id: string }) {
                 <tr key={task.id}>
                   <td className="muted">{formatShort(toKey(new Date(task.doneAt!)))}</td>
                   <th scope="row">{task.title}</th>
+                  <td className="history-label">
+                    {task.typeId && types.has(task.typeId) && <TypeLabel type={types.get(task.typeId)!} />}
+                  </td>
                   <td className="bar-col">
                     <div className="bar-cell">
                       <span className="avg">{formatDuration(minutes)}</span>
