@@ -1,4 +1,4 @@
-import type { AppState, Repeat, Routine, Session, Tag, Task, Timer } from '../types';
+import type { AppState, Repeat, Routine, Session, Settings, Tag, Task, Timer } from '../types';
 import { todayKey } from './dates';
 import { TAG_COLORS } from './colors';
 
@@ -126,8 +126,21 @@ function routine(v: unknown): Routine | null {
   };
 }
 
+const hour = (v: unknown, min: number, max: number) =>
+  typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max ? v : null;
+
+function settings(v: unknown): Settings {
+  const o = isObj(v) ? v : {};
+  const dayStart = hour(o.dayStart, 0, 23) ?? 6;
+  return {
+    weekStart: o.weekStart === 0 ? 0 : 1,
+    dayStart,
+    dayEnd: hour(o.dayEnd, dayStart + 1, 24) ?? 24,
+  };
+}
+
 export function emptyState(): AppState {
-  return { version: 1, tasks: [], tags: [], routines: [], timer: null, deleted: {} };
+  return { version: 1, tasks: [], tags: [], routines: [], timer: null, deleted: {}, settings: settings(null) };
 }
 
 export function normalizeState(raw: unknown): AppState {
@@ -151,5 +164,6 @@ export function normalizeState(raw: unknown): AppState {
     routines,
     timer: t && tasks.some((x) => x.id === t.taskId) ? t : null,
     deleted: tombstones(o.deleted),
+    settings: settings(o.settings),
   };
 }

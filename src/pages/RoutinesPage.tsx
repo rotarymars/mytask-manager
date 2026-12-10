@@ -50,7 +50,7 @@ export function RoutinesPage() {
                 <span className="task-text">
                   <span className="title-text">{r.title}</span>
                   <span className="task-notes">
-                    {describeRepeat(r.repeat)}
+                    {describeRepeat(r.repeat, state.settings.weekStart)}
                     {r.start !== null && r.end !== null && `, ${formatClock(r.start)}–${formatClock(r.end)}`}
                     {r.estimate ? `, about ${formatDuration(r.estimate)}` : ''}
                   </span>

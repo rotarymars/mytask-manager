@@ -13,8 +13,6 @@ import './timeline.css';
 interface Props {
   days: DateKey[];
   tasks: Task[];
-  startHour?: number;
-  endHour?: number;
   header?: (day: DateKey) => React.ReactNode;
 }
 
@@ -50,8 +48,8 @@ function plannedLength(task: Task, all: Task[]) {
   return typical ? Math.max(SNAP, snap(typical.avg)) : 30;
 }
 
-export function Timeline({ days, tasks, startHour = 6, endHour = 24, header }: Props) {
-  const { tags, tasks: allTasks } = useAppState();
+export function Timeline({ days, tasks, header }: Props) {
+  const { tags, tasks: allTasks, settings } = useAppState();
   const now = useNow(60_000);
   const scrollRef = useRef<HTMLDivElement>(null);
   const colsRef = useRef<HTMLDivElement>(null);
@@ -60,6 +58,9 @@ export function Timeline({ days, tasks, startHour = 6, endHour = 24, header }: P
   const [drop, setDrop] = useState<Ghost | null>(null);
   const dropLength = useRef<{ id: string; length: number } | null>(null);
 
+  const reserved = tasks.filter((t) => t.start !== null && t.end !== null);
+  const startHour = Math.min(settings.dayStart, ...reserved.map((t) => Math.floor(t.start! / 60)));
+  const endHour = Math.max(settings.dayEnd, ...reserved.map((t) => Math.ceil(t.end! / 60)));
   const first = startHour * 60;
   const last = endHour * 60;
   const total = last - first;

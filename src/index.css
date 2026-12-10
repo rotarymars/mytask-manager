@@ -202,7 +202,7 @@ h3 {
   color: var(--pencil);
 }
 
-.side-data {
+.side-settings {
   display: flex;
   align-items: center;
   gap: 0.7rem;
@@ -213,12 +213,12 @@ h3 {
   text-decoration: none;
 }
 
-.side-data svg {
+.side-settings svg {
   flex: none;
   color: var(--pencil);
 }
 
-.side-data-text {
+.side-settings-text {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -240,11 +240,11 @@ h3 {
   background: var(--margin);
 }
 
-.side-data:hover {
+.side-settings:hover {
   background: color-mix(in srgb, var(--rule) 55%, transparent);
 }
 
-.side-data.active .label {
+.side-settings.active .label {
   background: linear-gradient(transparent 52%, var(--hl-soft) 52%, var(--hl-soft) 94%, transparent 94%);
 }
 
@@ -475,6 +475,33 @@ a.tag {
 
 .save-warning a {
   color: var(--pen);
+}
+
+.setting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.4rem 0;
+}
+
+.hour-range {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hour-range select {
+  min-height: 2.1rem;
+  padding: 0.25rem 0.45rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 6px;
+  background: var(--paper);
+}
+
+.panel .setting + p {
+  margin-top: 0.6rem;
 }
 
 .narrow {
@@ -1446,20 +1473,20 @@ a.tag {
   }
 
   .nav a,
-  .side-data {
+  .side-settings {
     flex-direction: column;
     gap: 0.15rem;
     padding: 0.35rem 0.25rem;
     font-size: 0.75rem;
   }
 
-  .side-data {
+  .side-settings {
     position: relative;
     flex: 1;
     margin: 0;
   }
 
-  .side-data-text {
+  .side-settings-text {
     align-items: center;
   }
 

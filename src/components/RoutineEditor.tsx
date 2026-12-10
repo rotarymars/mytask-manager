@@ -16,8 +16,6 @@ import { WEEKDAYS, describeRepeat, nextOccurrence } from '../lib/routines';
 import { Modal } from './Modal';
 import { TagPicker } from './TagPicker';
 
-const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
-
 interface Draft {
   title: string;
   notes: string;
@@ -53,6 +51,8 @@ function toDraft(r?: Routine): Draft {
 
 export function RoutineEditor({ id }: { id: string }) {
   const state = useAppState();
+  const { weekStart } = state.settings;
+  const weekOrder = [0, 1, 2, 3, 4, 5, 6].map((i) => (i + weekStart) % 7);
   const existing = state.routines.find((r) => r.id === id);
   const [draft, setDraft] = useState(() => toDraft(existing));
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -164,7 +164,7 @@ export function RoutineEditor({ id }: { id: string }) {
           )}
           {draft.type === 'weekly' && (
             <div className="weekdays" role="group" aria-label="Days of the week">
-              {WEEK_ORDER.map((d) => (
+              {weekOrder.map((d) => (
                 <button key={d} type="button" aria-pressed={draft.days.includes(d)} onClick={() => toggleDay(d)}>
                   {WEEKDAYS[d]}
                 </button>
@@ -188,7 +188,7 @@ export function RoutineEditor({ id }: { id: string }) {
           <p className="hint">
             {noDays
               ? 'Pick at least one day.'
-              : `${describeRepeat(repeat)}${preview ? `, next on ${formatWeekday(preview)}, ${formatDate(preview)}` : ''}`}
+              : `${describeRepeat(repeat, weekStart)}${preview ? `, next on ${formatWeekday(preview)}, ${formatDate(preview)}` : ''}`}
           </p>
         </fieldset>
 

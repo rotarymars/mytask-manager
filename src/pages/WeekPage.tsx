@@ -13,11 +13,11 @@ const dayName = new Intl.DateTimeFormat('en-US', { weekday: 'short' });
 export function WeekPage({ date }: { date: DateKey }) {
   const state = useAppState();
   const today = useToday();
-  const first = startOfWeek(date);
+  const first = startOfWeek(date, state.settings.weekStart);
   const days = Array.from({ length: 7 }, (_, i) => addDays(first, i));
   const byDay = new Map(days.map((d) => [d, tasksForDay(state, d, today)]));
   const all = [...byDay.values()].flat();
-  const thisWeek = startOfWeek(today);
+  const thisWeek = startOfWeek(today, state.settings.weekStart);
 
   function header(day: DateKey) {
     const loose = (byDay.get(day) ?? []).filter((t) => !t.done && t.start === null);

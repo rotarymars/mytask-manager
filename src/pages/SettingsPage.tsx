@@ -1,11 +1,73 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download, Upload } from 'lucide-react';
 import { setState, useAppState, useLastExport, markExported } from '../store';
+import { updateSettings } from '../actions';
 import { backupJson, backupZip, download, readBackup, type Backup } from '../lib/backup';
 import { emptyState } from '../lib/normalize';
 import { mergeStates } from '../lib/merge';
-import { formatAgo, todayKey } from '../lib/dates';
+import { formatAgo, formatClock, todayKey } from '../lib/dates';
 import { ImportDialog } from '../components/ImportDialog';
+
+const HOURS = Array.from({ length: 25 }, (_, h) => h);
+
+function Calendar() {
+  const { settings } = useAppState();
+  return (
+    <section className="panel">
+      <h2 className="section-title">Calendar</h2>
+      <div className="setting">
+        <span id="week-start">Weeks start on</span>
+        <div className="segmented" role="radiogroup" aria-labelledby="week-start">
+          {(
+            [
+              [1, 'Monday'],
+              [0, 'Sunday'],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={settings.weekStart === value}
+              onClick={() => updateSettings({ weekStart: value })}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="setting">
+        <span>Timeline hours</span>
+        <span className="hour-range">
+          <select
+            aria-label="Timeline starts at"
+            value={settings.dayStart}
+            onChange={(e) => updateSettings({ dayStart: +e.target.value })}
+          >
+            {HOURS.slice(0, settings.dayEnd).map((h) => (
+              <option key={h} value={h}>
+                {formatClock(h * 60)}
+              </option>
+            ))}
+          </select>
+          to
+          <select
+            aria-label="Timeline ends at"
+            value={settings.dayEnd}
+            onChange={(e) => updateSettings({ dayEnd: +e.target.value })}
+          >
+            {HOURS.slice(settings.dayStart + 1).map((h) => (
+              <option key={h} value={h}>
+                {formatClock(h * 60)}
+              </option>
+            ))}
+          </select>
+        </span>
+      </div>
+      <p className="muted">Anything you reserve outside these hours still shows. The timeline stretches to fit it.</p>
+    </section>
+  );
+}
 
 function KeepSaved() {
   const supported = typeof navigator.storage?.persist === 'function';
@@ -51,7 +113,7 @@ function KeepSaved() {
   );
 }
 
-export function DataPage() {
+export function SettingsPage() {
   const state = useAppState();
   const exportedAt = useLastExport();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -98,7 +160,7 @@ export function DataPage() {
   return (
     <div className="page narrow">
       <header className="page-head">
-        <h1>Data</h1>
+        <h1>Settings</h1>
         <p className="page-sub">Everything you add is kept in this browser only. Nothing is sent anywhere.</p>
       </header>
 
@@ -118,8 +180,6 @@ export function DataPage() {
           <span className="muted">{exportedAt ? `Last backup ${formatAgo(exportedAt)}` : 'No backup yet'}</span>
         </div>
       </section>
-
-      <KeepSaved />
 
       <section className="panel">
         <h2 className="section-title">Restore</h2>
@@ -145,6 +205,9 @@ export function DataPage() {
           </p>
         )}
       </section>
+
+      <Calendar />
+      <KeepSaved />
 
       <section className="panel">
         <h2 className="section-title">Start over</h2>

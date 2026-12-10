@@ -57,6 +57,12 @@ export interface Timer {
   start: number;
 }
 
+export interface Settings {
+  weekStart: 0 | 1;
+  dayStart: number;
+  dayEnd: number;
+}
+
 export interface AppState {
   version: 1;
   tasks: Task[];
@@ -64,4 +70,5 @@ export interface AppState {
   routines: Routine[];
   timer: Timer | null;
   deleted: Record<string, number>;
+  settings: Settings;
 }

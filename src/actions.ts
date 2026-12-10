@@ -1,5 +1,5 @@
 import { getState, setState } from './store';
-import type { AppState, Routine, Tag, Task } from './types';
+import type { AppState, Routine, Settings, Tag, Task } from './types';
 import { uid } from './lib/id';
 import { nextColor } from './lib/colors';
 import { makeOccurrence, parseOccurrenceId } from './lib/routines';
@@ -177,4 +177,8 @@ export function deleteRoutine(id: string) {
     tasks: s.tasks.map((t) => (t.routineId === id ? touch({ ...t, routineId: null, routineDate: null }) : t)),
     deleted: tombstone(s, id),
   }));
+}
+
+export function updateSettings(patch: Partial<Settings>) {
+  setState((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
 }
