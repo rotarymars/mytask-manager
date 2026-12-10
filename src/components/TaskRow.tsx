@@ -1,7 +1,7 @@
-import { MessageSquare, Pause, Play, Repeat } from 'lucide-react';
+import { ChevronDown, ChevronRight, MessageSquare, Pause, Play, Repeat } from 'lucide-react';
 import type { Task } from '../types';
 import { startTimer, stopTimer, toggleDone } from '../actions';
-import { askDuration, dnd, openTask } from '../ui';
+import { askDuration, dnd, openTask, toggleFolded } from '../ui';
 import {
   addDays,
   formatClock,
@@ -13,19 +13,31 @@ import {
   todayKey,
 } from '../lib/dates';
 import { trackedMs } from '../lib/stats';
+import { progress } from '../lib/subtasks';
 import { useAppState } from '../store';
 import { useNow } from '../hooks/useNow';
 import { TagList } from './TagList';
 
-export function TaskRow({ task, showDate }: { task: Task; showDate?: boolean }) {
-  const { tags, types, modes, timer, settings } = useAppState();
+interface Props {
+  task: Task;
+  showDate?: boolean;
+  depth?: number;
+  under?: Task;
+  fold?: boolean;
+}
+
+export function TaskRow({ task, showDate, depth = 0, under, fold }: Props) {
+  const { tasks, tags, types, modes, timer, settings } = useAppState();
   const running = timer?.taskId === task.id;
   const now = useNow(1000, running);
-  const taskTags = tags.filter((t) => task.tagIds.includes(t.id));
+  const taskTags = tags.filter((t) => task.tagIds.includes(t.id) && !under?.tagIds.includes(t.id));
+  const taskModes = modes.filter((m) => task.modeIds.includes(m.id) && !under?.modeIds.includes(m.id));
   const taskType = types.find((t) => t.id === task.typeId);
   const tracked = trackedMs(task, timer, now);
   const today = todayKey();
   const due = !task.done && task.deadline ? task.deadline : null;
+  const sub = progress(tasks, task.id);
+  const parent = depth === 0 && task.parentId ? tasks.find((t) => t.id === task.parentId) : undefined;
 
   let meta = '';
   if (running) meta = formatElapsed(tracked);
@@ -33,8 +45,9 @@ export function TaskRow({ task, showDate }: { task: Task; showDate?: boolean }) 
   else if (task.estimate) meta = `~${formatDuration(task.estimate)}`;
 
   return (
-    <li
-      className={'task' + (task.done ? ' is-done' : '') + (running ? ' is-running' : '')}
+    <div
+      className={'task' + (task.done ? ' is-done' : '') + (running ? ' is-running' : '') + (depth ? ' is-sub' : '')}
+      style={depth ? ({ '--depth': depth } as React.CSSProperties) : undefined}
       draggable={!task.done}
       onDragStart={(e) => {
         dnd.taskId = task.id;
@@ -72,9 +85,10 @@ export function TaskRow({ task, showDate }: { task: Task; showDate?: boolean }) 
               </span>
             )}
           </span>
-          {(task.notes || (showDate && task.date) || due) && (
+          {(task.notes || (showDate && task.date) || due || parent) && (
             <span className="task-notes">
               {showDate && task.date && <span className="task-date">{formatShort(task.date)}</span>}
+              {parent && <span className="task-parent">in {parent.title}</span>}
               {due && (
                 <span className={'task-due' + (due <= today ? ' is-late' : due <= addDays(today, 2) ? ' is-soon' : '')}>
                   {formatDue(due, today)}
@@ -85,8 +99,36 @@ export function TaskRow({ task, showDate }: { task: Task; showDate?: boolean }) 
           )}
         </span>
       </button>
-      <TagList tags={taskTags} type={taskType} modes={modes.filter((m) => task.modeIds.includes(m.id))} />
-      <span className="task-meta">{meta}</span>
+      <TagList tags={taskTags} type={taskType} modes={taskModes} />
+      <span className="task-meta">
+        {sub.total > 0 &&
+          (fold !== undefined ? (
+            <button
+              className="sub-toggle"
+              onClick={() => toggleFolded(task.id)}
+              aria-expanded={fold}
+              title={fold ? 'Hide sub-tasks' : 'Show sub-tasks'}
+            >
+              {fold ? <ChevronDown size={14} aria-hidden /> : <ChevronRight size={14} aria-hidden />}
+              <span aria-hidden>
+                {sub.done}/{sub.total}
+              </span>
+              <span className="sr-only">
+                Sub-tasks, {sub.done} of {sub.total} done
+              </span>
+            </button>
+          ) : (
+            <span className="sub-count" title="Sub-tasks done">
+              <span aria-hidden>
+                {sub.done}/{sub.total}
+              </span>
+              <span className="sr-only">
+                Sub-tasks, {sub.done} of {sub.total} done
+              </span>
+            </span>
+          ))}
+        {meta}
+      </span>
       {task.done ? (
         <span />
       ) : (
@@ -99,6 +141,6 @@ export function TaskRow({ task, showDate }: { task: Task; showDate?: boolean }) 
           {running ? <Pause size={16} /> : <Play size={16} />}
         </button>
       )}
-    </li>
+    </div>
   );
 }

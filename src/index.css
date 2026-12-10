@@ -1241,10 +1241,76 @@ a.type-label:hover {
 }
 
 .task-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
   padding-right: 0.85rem;
   font-size: 0.9rem;
   color: var(--pencil);
   white-space: nowrap;
+}
+
+.sub-toggle,
+.sub-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--pencil);
+}
+
+.sub-toggle {
+  margin: -0.3rem 0;
+  padding: 0.3rem 0.4rem 0.3rem 0.2rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+
+.sub-toggle:hover {
+  border-color: var(--rule-strong);
+  color: var(--ink);
+}
+
+.subtasks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.task.is-sub {
+  --cb: calc(var(--margin-x) + 0.85rem + (var(--depth) - 1) * (18px + 0.55rem) + 18px);
+  grid-template-columns: var(--cb) minmax(0, 1fr) auto auto 2.4rem;
+  min-height: 2.6rem;
+}
+
+.has-times .task.is-sub {
+  --cb: calc(var(--margin-x) + 4.25rem + (var(--depth) - 1) * (18px + 0.55rem) + 18px);
+}
+
+.task.is-sub > .check {
+  justify-self: end;
+  padding-left: 0.5rem;
+}
+
+.task.is-sub .task-title {
+  grid-template-columns: auto minmax(0, 1fr);
+  padding-left: 0.55rem;
+}
+
+.task.is-sub .task-when:empty {
+  display: none;
+}
+
+.task.is-sub .task-when:not(:empty) {
+  margin-right: 0.6rem;
+}
+
+.task-parent {
+  margin-right: 0.5rem;
 }
 
 .title-text {
@@ -2155,6 +2221,12 @@ a.type-label:hover {
     grid-template-columns: var(--margin-x) minmax(0, 1fr) auto 2.4rem;
   }
 
+  .task.is-sub,
+  .has-times .task.is-sub {
+    --cb: calc(var(--margin-x) + 0.5rem + (var(--depth) - 1) * 1.3rem + 18px);
+    grid-template-columns: var(--cb) minmax(0, 1fr) auto 2.4rem;
+  }
+
   .task > .check {
     grid-row: span 2;
   }
@@ -2180,6 +2252,11 @@ a.type-label:hover {
 
   .has-times .task > .tags {
     padding-left: 4.25rem;
+  }
+
+  .task.is-sub > .tags,
+  .has-times .task.is-sub > .tags {
+    padding-left: 0.55rem;
   }
 
   .task > .tags:empty {
