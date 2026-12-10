@@ -27,9 +27,11 @@ import { ModePicker } from './ModePicker';
 import { FreeSlots } from './FreeSlots';
 import { TaskComments } from './TaskComments';
 import { TaskSubtasks } from './TaskSubtasks';
+import { ParentPicker } from './ParentPicker';
 
 interface Draft {
   title: string;
+  parentId: string | null;
   notes: string;
   tagIds: string[];
   typeId: string | null;
@@ -45,6 +47,7 @@ interface Draft {
 function toDraft(t: Partial<Task>): Draft {
   return {
     title: t.title ?? '',
+    parentId: t.parentId ?? null,
     notes: t.notes ?? '',
     tagIds: t.tagIds ?? [],
     typeId: t.typeId ?? null,
@@ -104,7 +107,8 @@ export function TaskEditor({ target }: { target: EditTarget }) {
 
   const extraMinutes = parseDuration(extra);
   const trackedTotal = draft.sessions.reduce((sum, x) => sum + x.end - x.start, 0);
-  const path = existing ? ancestors(state.tasks, existing.id) : [];
+  const parentTask = draft.parentId ? state.tasks.find((t) => t.id === draft.parentId) : undefined;
+  const path = parentTask ? [...ancestors(state.tasks, parentTask.id), parentTask] : [];
   const below = existing ? descendants(state.tasks, existing.id) : [];
   const trackedBelow = below.reduce((sum, t) => sum + trackedMs(t), 0);
 
@@ -143,6 +147,7 @@ export function TaskEditor({ target }: { target: EditTarget }) {
     if (!title || estimateInvalid || timeInvalid) return false;
     const fields = {
       title,
+      parentId: parentTask ? parentTask.id : null,
       notes: draft.notes,
       tagIds: draft.tagIds,
       typeId: draft.typeId,
@@ -240,6 +245,14 @@ export function TaskEditor({ target }: { target: EditTarget }) {
         <fieldset className="picker-field">
           <legend>Can be done while</legend>
           <ModePicker value={draft.modeIds} onChange={(ids) => change('modeIds', ids)} onLeave={closeEditor} />
+        </fieldset>
+        <fieldset className="picker-field">
+          <legend>Part of</legend>
+          <ParentPicker
+            taskId={existing?.id ?? null}
+            value={draft.parentId}
+            onChange={(id) => change('parentId', id)}
+          />
         </fieldset>
         <div className="field-row">
           <label className="field">

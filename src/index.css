@@ -1595,6 +1595,65 @@ mark {
   height: 0.5rem;
 }
 
+.parent-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.parent-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  max-width: 100%;
+  padding: 0 0 0 0.5rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 6px;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.parent-chip .icon-btn {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.parent-search {
+  position: relative;
+  flex: 1 1 12rem;
+  display: flex;
+}
+
+.parent-options {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  right: 0;
+  z-index: 5;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  border: 1px solid var(--rule-strong);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: 0 12px 30px -16px rgb(20 35 50 / 0.45);
+}
+
+.parent-options li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 5px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.parent-options li[aria-selected='true'] {
+  background: color-mix(in srgb, var(--rule) 60%, transparent);
+}
+
 .picker-hint {
   margin: 0;
   font-size: 0.85rem;
