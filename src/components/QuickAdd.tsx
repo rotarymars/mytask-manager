@@ -2,10 +2,11 @@ import { useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import type { DateKey } from '../types';
 import { useAppState } from '../store';
-import { addTask, ensureTags } from '../actions';
+import { addTask, ensureTags, ensureType } from '../actions';
 import { parseQuickAdd } from '../lib/quickAdd';
 import { formatClock, formatDuration, todayKey } from '../lib/dates';
 import { tagStyle } from '../lib/colors';
+import { findType, typeName } from '../lib/taskTypes';
 
 interface Props {
   date?: DateKey | null;
@@ -13,7 +14,7 @@ interface Props {
 }
 
 export function QuickAdd({ date = null, placeholder = 'Add a task' }: Props) {
-  const { tags } = useAppState();
+  const { tags, types } = useAppState();
   const [text, setText] = useState('');
   const [focused, setFocused] = useState(false);
   const parsed = useMemo(() => parseQuickAdd(text), [text]);
@@ -25,6 +26,7 @@ export function QuickAdd({ date = null, placeholder = 'Add a task' }: Props) {
       title: parsed.title,
       date: parsed.start !== null ? (date ?? todayKey()) : date,
       tagIds: ensureTags(parsed.tags),
+      typeId: parsed.type ? ensureType(typeName(parsed.type)) : null,
       estimate: parsed.estimate,
       start: parsed.start,
       end: parsed.end,
@@ -32,7 +34,8 @@ export function QuickAdd({ date = null, placeholder = 'Add a task' }: Props) {
     setText('');
   }
 
-  const found = parsed.tags.length > 0 || parsed.estimate !== null || parsed.start !== null;
+  const found = parsed.tags.length > 0 || parsed.type !== null || parsed.estimate !== null || parsed.start !== null;
+  const type = parsed.type ? findType(types, parsed.type) : undefined;
 
   return (
     <form className="quick-add" onSubmit={submit}>
@@ -46,10 +49,18 @@ export function QuickAdd({ date = null, placeholder = 'Add a task' }: Props) {
         aria-label={placeholder}
         aria-describedby="quick-add-found"
       />
-      {focused && !text && <span className="quick-tip">Try #tag, 30m or 9:00-10:00</span>}
+      {focused && !text && <span className="quick-tip">Try #tag, /type, 30m or 9:00-10:00</span>}
       <div id="quick-add-found" className="quick-found" aria-live="polite">
         {found && (
           <>
+            {parsed.type &&
+              (type ? (
+                <span className="type-label">{type.name}</span>
+              ) : (
+                <span className="type-label chip-new" title="New type">
+                  +{typeName(parsed.type)}
+                </span>
+              ))}
             {parsed.tags.map((name) => {
               const tag = tags.find((t) => t.name.toLowerCase() === name.toLowerCase());
               return tag ? (

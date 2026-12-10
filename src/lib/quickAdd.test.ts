@@ -6,6 +6,7 @@ describe('parseQuickAdd', () => {
     expect(parseQuickAdd('  Call the bank ')).toEqual({
       title: 'Call the bank',
       tags: [],
+      type: null,
       estimate: null,
       start: null,
       end: null,
@@ -20,6 +21,16 @@ describe('parseQuickAdd', () => {
     });
     expect(parseQuickAdd('Stretch ~15m').estimate).toBe(15);
     expect(parseQuickAdd('Read 1.5h').estimate).toBe(90);
+  });
+
+  it('picks up a type, keeping the last one given', () => {
+    expect(parseQuickAdd('Chapter 3 exercises #math /problem-set 45m')).toMatchObject({
+      title: 'Chapter 3 exercises',
+      tags: ['math'],
+      type: 'problem-set',
+      estimate: 45,
+    });
+    expect(parseQuickAdd('Notes /essay /reading').type).toBe('reading');
   });
 
   it('reserves a time range', () => {
@@ -38,9 +49,13 @@ describe('parseQuickAdd', () => {
     expect(parseQuickAdd('Read chapter 45').title).toBe('Read chapter 45');
     expect(parseQuickAdd('Plan 25:00').title).toBe('Plan 25:00');
     expect(parseQuickAdd('Swap 10:00-9:00').title).toBe('Swap 10:00-9:00');
+    expect(parseQuickAdd('Read pages 10/20').title).toBe('Read pages 10/20');
+    expect(parseQuickAdd('Lunch w/ Sam').title).toBe('Lunch w/ Sam');
+    expect(parseQuickAdd('Ship part /2')).toMatchObject({ title: 'Ship part /2', type: null });
   });
 
   it('does not throw away a title made only of syntax', () => {
     expect(parseQuickAdd('#work 30m')).toMatchObject({ title: '#work 30m', tags: [], estimate: null });
+    expect(parseQuickAdd('/reading')).toMatchObject({ title: '/reading', type: null });
   });
 });

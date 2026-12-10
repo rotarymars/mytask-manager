@@ -3,12 +3,14 @@ import { parseDuration } from './dates';
 export interface QuickAdd {
   title: string;
   tags: string[];
+  type: string | null;
   estimate: number | null;
   start: number | null;
   end: number | null;
 }
 
 const TAG = /^#((?!\d+$)[\p{L}\p{N}_-]+)$/u;
+const TYPE = /^\/((?!\d+$)[\p{L}\p{N}_-]+)$/u;
 const DURATION = /^~?(\d+(?:\.\d+)?h|\d+h\d+m?|\d+m(?:in)?)$/i;
 const RANGE = /^@?(\d{1,2})(?::(\d{2}))?-(\d{1,2})(?::(\d{2}))?$/;
 const TIME = /^(?:@(\d{1,2})(?::(\d{2}))?|(\d{1,2}):(\d{2}))$/;
@@ -21,6 +23,7 @@ function minutes(h: string, m = '0') {
 export function parseQuickAdd(input: string): QuickAdd {
   const kept: string[] = [];
   const tags: string[] = [];
+  let type: string | null = null;
   let estimate: number | null = null;
   let start: number | null = null;
   let end: number | null = null;
@@ -29,6 +32,10 @@ export function parseQuickAdd(input: string): QuickAdd {
     let m: RegExpExecArray | null;
     if ((m = TAG.exec(word))) {
       if (!tags.some((t) => t.toLowerCase() === m![1].toLowerCase())) tags.push(m[1]);
+      continue;
+    }
+    if ((m = TYPE.exec(word))) {
+      type = m[1];
       continue;
     }
     if (estimate === null && DURATION.test(word)) {
@@ -56,7 +63,7 @@ export function parseQuickAdd(input: string): QuickAdd {
   }
 
   const title = kept.join(' ');
-  if (!title) return { title: input.trim(), tags: [], estimate: null, start: null, end: null };
+  if (!title) return { title: input.trim(), tags: [], type: null, estimate: null, start: null, end: null };
   if (start !== null && end === null) end = Math.min(1440, start + (estimate ?? 30));
-  return { title, tags, estimate, start, end };
+  return { title, tags, type, estimate, start, end };
 }
