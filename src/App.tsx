@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import type { Theme } from './types';
 import { useAppState } from './store';
 import { useRoute } from './hooks/useRoute';
@@ -18,7 +18,7 @@ import { TagPage } from './pages/TagPage';
 import { SettingsPage } from './pages/SettingsPage';
 
 function useTheme(theme: Theme) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement;
     if (theme === 'system') delete root.dataset.theme;
     else root.dataset.theme = theme;
