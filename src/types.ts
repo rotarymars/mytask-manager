@@ -6,6 +6,11 @@ export interface Tag {
   color: string;
 }
 
+export interface Session {
+  start: number;
+  end: number;
+}
+
 export interface Task {
   id: string;
   title: string;
@@ -15,11 +20,18 @@ export interface Task {
   estimate: number | null;
   done: boolean;
   doneAt: number | null;
+  sessions: Session[];
   createdAt: number;
+}
+
+export interface Timer {
+  taskId: string;
+  start: number;
 }
 
 export interface AppState {
   version: 1;
   tasks: Task[];
   tags: Tag[];
+  timer: Timer | null;
 }

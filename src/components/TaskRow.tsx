@@ -1,16 +1,27 @@
+import { Pause, Play } from 'lucide-react';
 import type { Task } from '../types';
-import { toggleDone } from '../actions';
+import { startTimer, stopTimer, toggleDone } from '../actions';
 import { openTask } from '../ui';
-import { formatDuration } from '../lib/dates';
+import { formatDuration, formatElapsed, formatTracked } from '../lib/dates';
+import { trackedMs } from '../lib/stats';
 import { useAppState } from '../store';
+import { useNow } from '../hooks/useNow';
 import { TagList } from './TagList';
 
 export function TaskRow({ task }: { task: Task }) {
-  const { tags } = useAppState();
+  const { tags, timer } = useAppState();
+  const running = timer?.taskId === task.id;
+  const now = useNow(1000, running);
   const taskTags = tags.filter((t) => task.tagIds.includes(t.id));
+  const tracked = trackedMs(task, timer, now);
+
+  let meta = '';
+  if (running) meta = formatElapsed(tracked);
+  else if (tracked > 0) meta = formatTracked(tracked) + (task.estimate ? ` / ${formatDuration(task.estimate)}` : '');
+  else if (task.estimate) meta = `~${formatDuration(task.estimate)}`;
 
   return (
-    <li className={'task' + (task.done ? ' is-done' : '')}>
+    <li className={'task' + (task.done ? ' is-done' : '') + (running ? ' is-running' : '')}>
       <label className="check">
         <input
           type="checkbox"
@@ -24,7 +35,19 @@ export function TaskRow({ task }: { task: Task }) {
         {task.notes && <span className="task-notes">{task.notes}</span>}
       </button>
       <TagList tags={taskTags} />
-      <span className="task-meta">{task.estimate ? `~${formatDuration(task.estimate)}` : ''}</span>
+      <span className="task-meta">{meta}</span>
+      {task.done ? (
+        <span />
+      ) : (
+        <button
+          className="icon-btn task-timer"
+          onClick={() => (running ? stopTimer() : startTimer(task.id))}
+          aria-label={running ? 'Stop timer' : 'Start timer'}
+          title={running ? 'Stop timer' : 'Start timer'}
+        >
+          {running ? <Pause size={16} /> : <Play size={16} />}
+        </button>
+      )}
     </li>
   );
 }

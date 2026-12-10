@@ -46,3 +46,22 @@ export function parseDuration(input: string): number | null {
   if ((m = /^(\d+):(\d{2})$/.exec(s))) return +m[1] * 60 + +m[2];
   return null;
 }
+
+export function formatElapsed(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor(total / 60) % 60;
+  const s = total % 60;
+  return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+}
+
+export function formatTracked(ms: number): string {
+  if (ms <= 0) return '0m';
+  if (ms < 60_000) return '<1m';
+  return formatDuration(ms / 60_000);
+}
+
+export function formatClockTime(ts: number): string {
+  const d = new Date(ts);
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}

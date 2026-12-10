@@ -1,4 +1,4 @@
-import type { AppState, Tag, Task } from '../types';
+import type { AppState, Session, Tag, Task, Timer } from '../types';
 import { TAG_COLORS } from './colors';
 
 type Obj = Record<string, unknown>;
@@ -24,6 +24,19 @@ function tag(v: unknown): Tag | null {
   };
 }
 
+function session(v: unknown): Session | null {
+  if (!isObj(v)) return null;
+  const start = num(v.start);
+  const end = num(v.end);
+  return start !== null && end !== null && end > start ? { start, end } : null;
+}
+
+function timer(v: unknown): Timer | null {
+  if (!isObj(v) || typeof v.taskId !== 'string') return null;
+  const start = num(v.start);
+  return start === null ? null : { taskId: v.taskId, start };
+}
+
 function task(v: unknown): Task | null {
   if (!isObj(v) || typeof v.id !== 'string') return null;
   return {
@@ -35,12 +48,13 @@ function task(v: unknown): Task | null {
     estimate: num(v.estimate),
     done: v.done === true,
     doneAt: num(v.doneAt),
+    sessions: list(v.sessions, session),
     createdAt: num(v.createdAt) ?? Date.now(),
   };
 }
 
 export function emptyState(): AppState {
-  return { version: 1, tasks: [], tags: [] };
+  return { version: 1, tasks: [], tags: [], timer: null };
 }
 
 export function normalizeState(raw: unknown): AppState {
@@ -48,5 +62,6 @@ export function normalizeState(raw: unknown): AppState {
   const tags = list(o.tags, tag);
   const tagIds = new Set(tags.map((t) => t.id));
   const tasks = list(o.tasks, task).map((t) => ({ ...t, tagIds: t.tagIds.filter((id) => tagIds.has(id)) }));
-  return { version: 1, tasks, tags };
+  const t = timer(o.timer);
+  return { version: 1, tasks, tags, timer: t && tasks.some((x) => x.id === t.taskId) ? t : null };
 }
