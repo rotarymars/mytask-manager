@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { finished, makeTask } from '../test/factories';
-import { completedWithTime, describeEstimate, summarize, trackedBetween, typicalMinutes } from './stats';
+import {
+  completedWithTime,
+  describeEstimate,
+  summarize,
+  trackedBetween,
+  trackedByGroup,
+  typicalMinutes,
+} from './stats';
 
 const MIN = 60_000;
 
@@ -56,6 +63,16 @@ describe('trackedBetween', () => {
     const task = makeTask();
     const timer = { taskId: task.id, start: 100 * MIN };
     expect(trackedBetween([task], 0, 200 * MIN, timer, 110 * MIN)).toBe(10 * MIN);
+  });
+});
+
+describe('trackedByGroup', () => {
+  it('adds up the time inside the range for each key', () => {
+    const a = makeTask({ tagIds: ['math'], sessions: [{ start: 0, end: 60 * MIN }] });
+    const b = makeTask({ tagIds: ['math', 'life'], sessions: [{ start: 100 * MIN, end: 130 * MIN }] });
+    const c = makeTask({ tagIds: ['life'], sessions: [{ start: 300 * MIN, end: 310 * MIN }] });
+    const totals = trackedByGroup([a, b, c], (t) => t.tagIds, 30 * MIN, 200 * MIN);
+    expect(Object.fromEntries(totals)).toEqual({ math: 60 * MIN, life: 30 * MIN });
   });
 });
 

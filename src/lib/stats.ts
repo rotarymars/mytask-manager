@@ -17,6 +17,15 @@ export function trackedBetween(tasks: Task[], from: number, to: number, timer: T
   return ms;
 }
 
+export function trackedByGroup<K>(tasks: Task[], keys: (task: Task) => K[], from: number, to: number) {
+  const totals = new Map<K, number>();
+  for (const task of tasks) {
+    const ms = trackedBetween([task], from, to);
+    if (ms > 0) for (const key of keys(task)) totals.set(key, (totals.get(key) ?? 0) + ms);
+  }
+  return totals;
+}
+
 export function plannedMinutes(task: Task) {
   if (task.start !== null && task.end !== null) return task.end - task.start;
   return task.estimate ?? 0;

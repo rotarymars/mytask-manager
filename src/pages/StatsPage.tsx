@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
-import type { Tag } from '../types';
+import type { Tag, Task } from '../types';
 import { useAppState } from '../store';
 import { formatDuration, formatTracked } from '../lib/dates';
-import { completedWithTime, describeEstimate, groupBy, summarize, trackedBetween, type Summary } from '../lib/stats';
+import { completedWithTime, describeEstimate, groupBy, summarize, trackedBetween, trackedByGroup } from '../lib/stats';
 import { tagStyle } from '../lib/colors';
+import { StatsTable, type Row } from '../components/StatsTable';
+import { TypeLabel } from '../components/TypeLabel';
 
 const RANGES = [
   { id: '7', label: '7 days', days: 7 },
@@ -14,67 +16,14 @@ const RANGES = [
 
 type RangeId = (typeof RANGES)[number]['id'];
 
-interface Row {
+interface TagRow {
   key: string;
-  label: React.ReactNode;
-  summary: Summary;
-  color?: string;
+  tag: Tag | null;
+  done: number;
+  ms: number;
 }
 
-function StatsTable({ rows, caption, empty }: { rows: Row[]; caption: string; empty: string }) {
-  const longest = Math.max(...rows.map((r) => r.summary.avg), 1);
-  return (
-    <section className="stats-section">
-      <h2 className="section-title">{caption}</h2>
-      {rows.length === 0 ? (
-        <p className="empty plain">{empty}</p>
-      ) : (
-        <div className="table-wrap">
-          <table className="stats-table">
-            <thead>
-              <tr>
-                <th scope="col"></th>
-                <th scope="col">Done</th>
-                <th scope="col" className="bar-col">
-                  Average
-                </th>
-                <th scope="col">Median</th>
-                <th scope="col">Range</th>
-                <th scope="col">Total</th>
-                <th scope="col">Estimates</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map(({ key, label, summary: s, color }) => (
-                <tr key={key}>
-                  <th scope="row">{label}</th>
-                  <td>{s.count}</td>
-                  <td className="bar-col">
-                    <div className="bar-cell">
-                      <span className="avg">{formatDuration(s.avg)}</span>
-                      <span className="bar-track" aria-hidden>
-                        <span
-                          className="bar"
-                          style={{ ...(color ? tagStyle(color) : {}), width: `${(s.avg / longest) * 100}%` }}
-                        />
-                      </span>
-                    </div>
-                  </td>
-                  <td>{formatDuration(s.median)}</td>
-                  <td className="muted">
-                    {formatDuration(s.min)}–{formatDuration(s.max)}
-                  </td>
-                  <td>{formatDuration(s.total)}</td>
-                  <td className="muted">{describeEstimate(s.estimateRatio) || '–'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </section>
-  );
-}
+const tagKeys = (t: Task) => (t.tagIds.length ? t.tagIds : ['']);
 
 function TagLabel({ tag }: { tag: Tag | null }) {
   if (!tag) return <span className="muted">No tag</span>;
@@ -82,6 +31,53 @@ function TagLabel({ tag }: { tag: Tag | null }) {
     <a className="tag" href={`#/tags/${tag.id}`} style={tagStyle(tag.color)}>
       {tag.name}
     </a>
+  );
+}
+
+function TagTime({ rows }: { rows: TagRow[] }) {
+  const most = Math.max(...rows.map((r) => r.ms), 1);
+  return (
+    <section className="stats-section">
+      <h2 className="section-title">Time by tag</h2>
+      {rows.length === 0 ? (
+        <p className="empty plain">Nothing tracked or finished in this period.</p>
+      ) : (
+        <div className="table-wrap">
+          <table className="stats-table tag-time">
+            <thead>
+              <tr>
+                <th scope="col"></th>
+                <th scope="col">Done</th>
+                <th scope="col" className="bar-col">
+                  Time tracked
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map(({ key, tag, done, ms }) => (
+                <tr key={key}>
+                  <th scope="row">
+                    <TagLabel tag={tag} />
+                  </th>
+                  <td>{done}</td>
+                  <td className="bar-col">
+                    <div className="bar-cell">
+                      <span className="avg">{formatTracked(ms)}</span>
+                      <span className="bar-track" aria-hidden>
+                        <span
+                          className="bar"
+                          style={{ ...(tag ? tagStyle(tag.color) : {}), width: `${(ms / most) * 100}%` }}
+                        />
+                      </span>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -94,18 +90,16 @@ export function StatsPage() {
     const now = Date.now();
     const since = days === null ? null : now - days * 86_400_000;
     const done = completedWithTime(state.tasks, since);
-    const doneCount = state.tasks.filter(
-      (t) => t.done && t.doneAt !== null && (since === null || t.doneAt >= since),
-    ).length;
+    const finished = state.tasks.filter((t) => t.done && t.doneAt !== null && (since === null || t.doneAt >= since));
     const tracked = trackedBetween(state.tasks, since ?? 0, now);
 
-    const byTag = groupBy(done, (t) => (t.tagIds.length ? t.tagIds : ['']));
-    const tagRows: Row[] = [...byTag.entries()]
-      .map(([id, items]) => {
-        const tag = state.tags.find((t) => t.id === id) ?? null;
-        return { key: id || 'none', label: <TagLabel tag={tag} />, summary: summarize(items), color: tag?.color };
-      })
-      .sort((a, b) => b.summary.total - a.summary.total);
+    const byType = groupBy(done, (t) => (t.typeId ? [t.typeId] : []));
+    const typeRows: Row[] = state.types
+      .filter((type) => byType.has(type.id))
+      .map((type) => ({ key: type.id, label: <TypeLabel type={type} />, summary: summarize(byType.get(type.id)!) }))
+      .sort((a, b) => b.summary.count - a.summary.count);
+    const untyped = done.filter((d) => !d.task.typeId).length;
+    const quietTypes = state.types.filter((type) => !byType.has(type.id));
 
     const byRoutine = groupBy(done, (t) => (t.routineId ? [t.routineId] : []));
     const routineRows: Row[] = [...byRoutine.entries()]
@@ -116,7 +110,28 @@ export function StatsPage() {
       }))
       .sort((a, b) => b.summary.count - a.summary.count);
 
-    return { overall: summarize(done), doneCount, tracked, tagRows, routineRows };
+    const tagTime = trackedByGroup(state.tasks, tagKeys, since ?? 0, now);
+    const tagDone = new Map<string, number>();
+    for (const t of finished) for (const key of tagKeys(t)) tagDone.set(key, (tagDone.get(key) ?? 0) + 1);
+    const tagRows: TagRow[] = [...new Set([...tagTime.keys(), ...tagDone.keys()])]
+      .map((id) => ({
+        key: id || 'none',
+        tag: state.tags.find((t) => t.id === id) ?? null,
+        done: tagDone.get(id) ?? 0,
+        ms: tagTime.get(id) ?? 0,
+      }))
+      .sort((a, b) => b.ms - a.ms || b.done - a.done);
+
+    return {
+      overall: summarize(done),
+      doneCount: finished.length,
+      tracked,
+      typeRows,
+      untyped,
+      quietTypes,
+      routineRows,
+      tagRows,
+    };
   }, [state, days]);
 
   return (
@@ -155,15 +170,36 @@ export function StatsPage() {
       </dl>
 
       <StatsTable
-        caption="By tag"
-        rows={data.tagRows}
-        empty="Finish a task with tracked time to see how long each kind of task takes. Start the timer on a task, or log time in its editor."
-      />
+        caption="By type"
+        rows={data.typeRows}
+        empty={
+          state.types.length
+            ? 'Nothing with a type was finished with tracked time in this period.'
+            : 'Give tasks a type, like problem set or laundry. Once a few are finished with tracked time, their averages show up here.'
+        }
+      >
+        {data.typeRows.length > 0 && data.untyped > 0 && (
+          <p className="stats-note">
+            {data.untyped === 1
+              ? "1 finished task has no type, so it isn't counted here."
+              : `${data.untyped} finished tasks have no type, so they aren't counted here.`}
+          </p>
+        )}
+        {data.typeRows.length > 0 && data.quietTypes.length > 0 && (
+          <p className="stats-note quiet-types">
+            Nothing finished with tracked time in this period:
+            {data.quietTypes.map((type) => (
+              <TypeLabel key={type.id} type={type} />
+            ))}
+          </p>
+        )}
+      </StatsTable>
       <StatsTable
         caption="By routine"
         rows={data.routineRows}
         empty="No finished routine tasks with tracked time yet."
       />
+      <TagTime rows={data.tagRows} />
     </div>
   );
 }

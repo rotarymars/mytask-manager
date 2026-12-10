@@ -753,6 +753,23 @@ a.tag {
   background: color-mix(in srgb, var(--tag, var(--hl)) var(--hl-strength), transparent);
 }
 
+.stats-note {
+  margin: 0.7rem 0 0;
+  font-size: 0.85rem;
+  color: var(--pencil);
+}
+
+.quiet-types {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.tag-time .bar-col {
+  width: 62%;
+}
+
 .muted {
   color: var(--pencil);
 }
