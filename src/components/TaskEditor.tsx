@@ -18,11 +18,13 @@ import { useNow } from '../hooks/useNow';
 import { typicalMinutes } from '../lib/stats';
 import { Modal } from './Modal';
 import { TagPicker } from './TagPicker';
+import { TypePicker } from './TypePicker';
 
 interface Draft {
   title: string;
   notes: string;
   tagIds: string[];
+  typeId: string | null;
   date: string;
   start: string;
   end: string;
@@ -35,6 +37,7 @@ function toDraft(t: Partial<Task>): Draft {
     title: t.title ?? '',
     notes: t.notes ?? '',
     tagIds: t.tagIds ?? [],
+    typeId: t.typeId ?? null,
     date: t.date ?? '',
     start: t.start != null ? formatClock(t.start) : '',
     end: t.end != null ? formatClock(t.end) : '',
@@ -97,6 +100,7 @@ export function TaskEditor({ target }: { target: EditTarget }) {
       title,
       notes: draft.notes,
       tagIds: draft.tagIds,
+      typeId: draft.typeId,
       date: draft.date || null,
       start: start !== null ? start : null,
       end: start !== null ? end : null,
@@ -149,7 +153,14 @@ export function TaskEditor({ target }: { target: EditTarget }) {
             . Changes here only affect this day.
           </p>
         )}
-        <TagPicker value={draft.tagIds} onChange={(ids) => change('tagIds', ids)} />
+        <fieldset className="picker-field">
+          <legend>Tags</legend>
+          <TagPicker value={draft.tagIds} onChange={(ids) => change('tagIds', ids)} />
+        </fieldset>
+        <fieldset className="picker-field">
+          <legend>Type</legend>
+          <TypePicker value={draft.typeId} onChange={(id) => change('typeId', id)} />
+        </fieldset>
         <div className="field-row">
           <label className="field">
             <span>Day</span>

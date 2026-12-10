@@ -40,7 +40,7 @@ export function TagPicker({ value, onChange }: Props) {
         </button>
       ))}
       <input
-        className="tag-new"
+        className="picker-new"
         value={name}
         onChange={(e) => setName(e.target.value)}
         onKeyDown={(e) => {
@@ -50,7 +50,7 @@ export function TagPicker({ value, onChange }: Props) {
           }
         }}
         onBlur={create}
-        placeholder={tags.length ? 'New tag' : 'Add a tag, e.g. writing'}
+        placeholder={tags.length ? 'New tag' : 'Add a tag, e.g. math'}
         aria-label="New tag"
       />
     </div>

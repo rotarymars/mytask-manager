@@ -9,10 +9,11 @@ import { useNow } from '../hooks/useNow';
 import { TagList } from './TagList';
 
 export function TaskRow({ task, showDate }: { task: Task; showDate?: boolean }) {
-  const { tags, timer, settings } = useAppState();
+  const { tags, types, timer, settings } = useAppState();
   const running = timer?.taskId === task.id;
   const now = useNow(1000, running);
   const taskTags = tags.filter((t) => task.tagIds.includes(t.id));
+  const taskType = types.find((t) => t.id === task.typeId);
   const tracked = trackedMs(task, timer, now);
 
   let meta = '';
@@ -59,7 +60,7 @@ export function TaskRow({ task, showDate }: { task: Task; showDate?: boolean }) 
           )}
         </span>
       </button>
-      <TagList tags={taskTags} />
+      <TagList tags={taskTags} type={taskType} />
       <span className="task-meta">{meta}</span>
       {task.done ? (
         <span />

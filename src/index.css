@@ -1057,7 +1057,8 @@ a.tag {
   white-space: nowrap;
 }
 
-.tag-picker {
+.tag-picker,
+.type-picker {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1076,7 +1077,7 @@ a.tag {
   background: color-mix(in srgb, var(--tag) var(--hl-strength), transparent);
 }
 
-.tag-new {
+.picker-new {
   flex: 1 1 8rem;
   min-width: 6rem;
   padding: 0.2rem 0.3rem;
@@ -1087,8 +1088,47 @@ a.tag {
   outline: none;
 }
 
-.tag-new:focus {
+.picker-new:focus {
   border-bottom-color: var(--pen);
+}
+
+.type-label,
+.type-toggle {
+  padding: 0 0.4rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: none;
+  color: var(--ink);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.type-toggle {
+  padding: 0.05rem 0.45rem;
+  border-style: dashed;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.type-toggle[aria-pressed='true'] {
+  border-style: solid;
+  border-color: var(--ink);
+  background: var(--paper-2);
+}
+
+.picker-field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.picker-field legend {
+  margin-bottom: 0.3rem;
+  padding: 0;
+  font-size: 0.85rem;
+  color: var(--pencil);
 }
 
 .btn {
