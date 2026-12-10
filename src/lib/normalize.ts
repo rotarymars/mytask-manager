@@ -136,6 +136,7 @@ function settings(v: unknown): Settings {
     weekStart: o.weekStart === 0 ? 0 : 1,
     dayStart,
     dayEnd: hour(o.dayEnd, dayStart + 1, 24) ?? 24,
+    theme: o.theme === 'light' || o.theme === 'dark' ? o.theme : 'system',
   };
 }
 

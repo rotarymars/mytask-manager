@@ -57,10 +57,13 @@ export interface Timer {
   start: number;
 }
 
+export type Theme = 'system' | 'light' | 'dark';
+
 export interface Settings {
   weekStart: 0 | 1;
   dayStart: number;
   dayEnd: number;
+  theme: Theme;
 }
 
 export interface AppState {

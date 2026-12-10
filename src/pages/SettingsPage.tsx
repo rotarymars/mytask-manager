@@ -10,11 +10,17 @@ import { ImportDialog } from '../components/ImportDialog';
 
 const HOURS = Array.from({ length: 25 }, (_, h) => h);
 
-function Calendar() {
+const THEMES = [
+  ['system', 'Match device'],
+  ['light', 'Light'],
+  ['dark', 'Dark'],
+] as const;
+
+function Preferences() {
   const { settings } = useAppState();
   return (
     <section className="panel">
-      <h2 className="section-title">Calendar</h2>
+      <h2 className="section-title">Preferences</h2>
       <div className="setting">
         <span id="week-start">Weeks start on</span>
         <div className="segmented" role="radiogroup" aria-labelledby="week-start">
@@ -65,6 +71,22 @@ function Calendar() {
         </span>
       </div>
       <p className="muted">Anything you reserve outside these hours still shows. The timeline stretches to fit it.</p>
+      <div className="setting">
+        <span id="theme">Theme</span>
+        <div className="segmented" role="radiogroup" aria-labelledby="theme">
+          {THEMES.map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={settings.theme === value}
+              onClick={() => updateSettings({ theme: value })}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }
@@ -206,7 +228,7 @@ export function SettingsPage() {
         )}
       </section>
 
-      <Calendar />
+      <Preferences />
       <KeepSaved />
 
       <section className="panel">

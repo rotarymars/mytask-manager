@@ -1,3 +1,6 @@
+import { useEffect } from 'react';
+import type { Theme } from './types';
+import { useAppState } from './store';
 import { useRoute } from './hooks/useRoute';
 import { isDateKey } from './lib/dates';
 import { useToday } from './hooks/useToday';
@@ -13,8 +16,21 @@ import { StatsPage } from './pages/StatsPage';
 import { TagPage } from './pages/TagPage';
 import { SettingsPage } from './pages/SettingsPage';
 
+function useTheme(theme: Theme) {
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'system') delete root.dataset.theme;
+    else root.dataset.theme = theme;
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+      const scheme = meta.dataset.scheme;
+      meta.media = theme === 'system' ? `(prefers-color-scheme: ${scheme})` : theme === scheme ? 'all' : 'not all';
+    });
+  }, [theme]);
+}
+
 export default function App() {
   const [page = 'today', param] = useRoute();
+  useTheme(useAppState().settings.theme);
   const today = useToday();
   const day = isDateKey(param) ? param : today;
 
