@@ -18,7 +18,7 @@ import { useNow } from '../hooks/useNow';
 import { TagList } from './TagList';
 
 export function TaskRow({ task, showDate }: { task: Task; showDate?: boolean }) {
-  const { tags, types, timer, settings } = useAppState();
+  const { tags, types, modes, timer, settings } = useAppState();
   const running = timer?.taskId === task.id;
   const now = useNow(1000, running);
   const taskTags = tags.filter((t) => task.tagIds.includes(t.id));
@@ -85,7 +85,7 @@ export function TaskRow({ task, showDate }: { task: Task; showDate?: boolean }) 
           )}
         </span>
       </button>
-      <TagList tags={taskTags} type={taskType} />
+      <TagList tags={taskTags} type={taskType} modes={modes.filter((m) => task.modeIds.includes(m.id))} />
       <span className="task-meta">{meta}</span>
       {task.done ? (
         <span />

@@ -16,12 +16,14 @@ import { WEEKDAYS, describeRepeat, nextOccurrence } from '../lib/routines';
 import { Modal } from './Modal';
 import { TagPicker } from './TagPicker';
 import { TypePicker } from './TypePicker';
+import { ModePicker } from './ModePicker';
 
 interface Draft {
   title: string;
   notes: string;
   tagIds: string[];
   typeId: string | null;
+  modeIds: string[];
   type: Repeat['type'];
   interval: string;
   days: number[];
@@ -40,6 +42,7 @@ function toDraft(r?: Routine): Draft {
     notes: r?.notes ?? '',
     tagIds: r?.tagIds ?? [],
     typeId: r?.typeId ?? null,
+    modeIds: r?.modeIds ?? [],
     type: rep?.type ?? 'daily',
     interval: String(rep && rep.type !== 'monthly' ? rep.interval : 1),
     days: rep?.type === 'weekly' ? rep.days : [1, 2, 3, 4, 5],
@@ -101,6 +104,7 @@ export function RoutineEditor({ id }: { id: string }) {
       notes: draft.notes,
       tagIds: draft.tagIds,
       typeId: draft.typeId,
+      modeIds: draft.modeIds,
       repeat,
       startDate: draft.startDate,
       start,
@@ -142,6 +146,10 @@ export function RoutineEditor({ id }: { id: string }) {
         <fieldset className="picker-field">
           <legend>Type</legend>
           <TypePicker value={draft.typeId} onChange={(id) => change('typeId', id)} />
+        </fieldset>
+        <fieldset className="picker-field">
+          <legend>Can be done while</legend>
+          <ModePicker value={draft.modeIds} onChange={(ids) => change('modeIds', ids)} onLeave={closeRoutine} />
         </fieldset>
 
         <fieldset className="repeat">

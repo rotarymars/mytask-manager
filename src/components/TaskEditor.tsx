@@ -19,6 +19,7 @@ import { typicalMinutes } from '../lib/stats';
 import { Modal } from './Modal';
 import { TagPicker } from './TagPicker';
 import { TypePicker } from './TypePicker';
+import { ModePicker } from './ModePicker';
 import { TaskComments } from './TaskComments';
 
 interface Draft {
@@ -26,6 +27,7 @@ interface Draft {
   notes: string;
   tagIds: string[];
   typeId: string | null;
+  modeIds: string[];
   date: string;
   deadline: string;
   start: string;
@@ -40,6 +42,7 @@ function toDraft(t: Partial<Task>): Draft {
     notes: t.notes ?? '',
     tagIds: t.tagIds ?? [],
     typeId: t.typeId ?? null,
+    modeIds: t.modeIds ?? [],
     date: t.date ?? '',
     deadline: t.deadline ?? '',
     start: t.start != null ? formatClock(t.start) : '',
@@ -112,6 +115,7 @@ export function TaskEditor({ target }: { target: EditTarget }) {
       notes: draft.notes,
       tagIds: draft.tagIds,
       typeId: draft.typeId,
+      modeIds: draft.modeIds,
       date: draft.date || null,
       deadline: draft.deadline || null,
       start: start !== null ? start : null,
@@ -176,6 +180,10 @@ export function TaskEditor({ target }: { target: EditTarget }) {
         <fieldset className="picker-field">
           <legend>Type</legend>
           <TypePicker value={draft.typeId} onChange={(id) => change('typeId', id)} />
+        </fieldset>
+        <fieldset className="picker-field">
+          <legend>Can be done while</legend>
+          <ModePicker value={draft.modeIds} onChange={(ids) => change('modeIds', ids)} onLeave={closeEditor} />
         </fieldset>
         <div className="field-row">
           <label className="field">

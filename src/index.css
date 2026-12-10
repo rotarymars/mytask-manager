@@ -1344,6 +1344,60 @@ a.type-label:hover {
   background: var(--paper-2);
 }
 
+.mode-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.05rem 0.55rem;
+  border: 1px dashed var(--rule-strong);
+  border-radius: 999px;
+  background: none;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mode-toggle::before,
+.mode-pip {
+  content: '';
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--mode) 80%, var(--ink));
+}
+
+.mode-toggle[aria-pressed='true'] {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--mode) 60%, var(--ink));
+  background: color-mix(in srgb, var(--mode) 22%, transparent);
+}
+
+.mode-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-left: 0.1rem;
+}
+
+.mode-pip {
+  width: 0.5rem;
+  height: 0.5rem;
+}
+
+.picker-hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--pencil);
+}
+
 .picker-field {
   min-width: 0;
   margin: 0;

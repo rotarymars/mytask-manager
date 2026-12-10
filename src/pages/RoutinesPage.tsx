@@ -59,6 +59,7 @@ export function RoutinesPage() {
               <TagList
                 tags={state.tags.filter((t) => r.tagIds.includes(t.id))}
                 type={state.types.find((t) => t.id === r.typeId)}
+                modes={state.modes.filter((m) => r.modeIds.includes(m.id))}
               />
               <span className="task-meta">{r.active ? when(nextOccurrence(r, today)) : 'Paused'}</span>
               <span />
