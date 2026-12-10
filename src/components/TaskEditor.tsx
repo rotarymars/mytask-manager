@@ -71,16 +71,16 @@ export function TaskEditor({ target }: { target: EditTarget }) {
     () =>
       typicalMinutes(state.tasks, {
         id: existing?.id ?? '',
-        tagIds: draft.tagIds,
+        typeId: draft.typeId,
         routineId: existing?.routineId ?? null,
       }),
-    [state.tasks, existing?.id, existing?.routineId, draft.tagIds],
+    [state.tasks, existing?.id, existing?.routineId, draft.typeId],
   );
   const typicalLabel =
     typical &&
     (typical.source === 'routine'
       ? 'This routine usually takes'
-      : `Tasks tagged ${state.tags.find((t) => t.id === typical.tagId)?.name ?? ''} usually take`);
+      : `${state.types.find((t) => t.id === draft.typeId)?.name ?? 'This type'} tasks usually take`);
 
   const extraMinutes = parseDuration(extra);
   const trackedTotal = draft.sessions.reduce((sum, x) => sum + x.end - x.start, 0);

@@ -60,24 +60,25 @@ describe('trackedBetween', () => {
 });
 
 describe('typicalMinutes', () => {
-  it('prefers the same routine over a shared tag', () => {
+  it('prefers the same routine over the same type', () => {
     const tasks = [
-      finished(20, { routineId: 'run', tagIds: ['health'] }),
-      finished(40, { routineId: 'run', tagIds: ['health'] }),
-      finished(90, { tagIds: ['health'] }),
+      finished(20, { routineId: 'run', typeId: 'running' }),
+      finished(40, { routineId: 'run', typeId: 'running' }),
+      finished(90, { typeId: 'running' }),
     ];
-    const next = makeTask({ routineId: 'run', tagIds: ['health'] });
+    const next = makeTask({ routineId: 'run', typeId: 'running' });
     expect(typicalMinutes(tasks, next)).toMatchObject({ avg: 30, count: 2, source: 'routine' });
   });
 
-  it('falls back to the first tag with history and leaves the task itself out', () => {
-    const self = finished(500, { tagIds: ['writing'] });
-    const tasks = [self, finished(30, { tagIds: ['writing'] }), finished(50, { tagIds: ['writing'] })];
-    expect(typicalMinutes(tasks, { ...self, tagIds: ['new', 'writing'] })).toMatchObject({
-      avg: 40,
-      source: 'tag',
-      tagId: 'writing',
-    });
-    expect(typicalMinutes(tasks, makeTask({ tagIds: ['new'] }))).toBeNull();
+  it('falls back to the type and leaves the task itself out', () => {
+    const self = finished(500, { typeId: 'essay' });
+    const tasks = [self, finished(30, { typeId: 'essay' }), finished(50, { typeId: 'essay' })];
+    expect(typicalMinutes(tasks, self)).toMatchObject({ avg: 40, count: 2, source: 'type' });
+    expect(typicalMinutes(tasks, makeTask({ typeId: 'poem' }))).toBeNull();
+  });
+
+  it('does not average over tags', () => {
+    const tasks = [finished(30, { tagIds: ['math'] }), finished(50, { tagIds: ['math'] })];
+    expect(typicalMinutes(tasks, makeTask({ tagIds: ['math'] }))).toBeNull();
   });
 });

@@ -90,7 +90,7 @@ export function Sidebar({ page, param }: { page: string; param?: string }) {
           )}
         </ul>
         {state.tags.length === 0 && !adding && (
-          <p className="side-hint">Tags group similar tasks so you can see how long each kind takes.</p>
+          <p className="side-hint">Tags sort tasks into areas, like math or life.</p>
         )}
       </div>
       <a href="#/settings" className={'side-settings' + (page === 'settings' ? ' active' : '')}>

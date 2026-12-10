@@ -96,14 +96,14 @@ export function describeEstimate(ratio: number | null) {
   return diff > 0 ? `${diff}% over` : `${-diff}% under`;
 }
 
-export function typicalMinutes(tasks: Task[], task: Pick<Task, 'id' | 'tagIds' | 'routineId'>) {
+export function typicalMinutes(tasks: Task[], task: Pick<Task, 'id' | 'typeId' | 'routineId'>) {
   if (task.routineId) {
     const avg = recentAverage(tasks, (t) => t.routineId === task.routineId && t.id !== task.id);
-    if (avg) return { ...avg, source: 'routine' as const, tagId: null };
+    if (avg) return { ...avg, source: 'routine' as const };
   }
-  for (const tagId of task.tagIds) {
-    const avg = recentAverage(tasks, (t) => t.tagIds.includes(tagId) && t.id !== task.id);
-    if (avg) return { ...avg, source: 'tag' as const, tagId };
+  if (task.typeId) {
+    const avg = recentAverage(tasks, (t) => t.typeId === task.typeId && t.id !== task.id);
+    if (avg) return { ...avg, source: 'type' as const };
   }
   return null;
 }
