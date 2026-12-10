@@ -26,6 +26,10 @@ export function updateTask(id: string, patch: Partial<Task>) {
   setState((s) => ({ ...s, tasks: s.tasks.map((t) => (t.id === id ? { ...t, ...patch } : t)) }));
 }
 
+export function scheduleTask(id: string, date: string, start: number, end: number) {
+  updateTask(id, { date, start, end });
+}
+
 export function toggleDone(id: string) {
   setState((s) => {
     const next = s.timer?.taskId === id ? endTimer(s) : s;

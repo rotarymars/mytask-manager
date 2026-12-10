@@ -1,7 +1,7 @@
 import { Pause, Play } from 'lucide-react';
 import type { Task } from '../types';
 import { startTimer, stopTimer, toggleDone } from '../actions';
-import { openTask } from '../ui';
+import { dnd, openTask } from '../ui';
 import { formatClock, formatDuration, formatElapsed, formatTracked } from '../lib/dates';
 import { trackedMs } from '../lib/stats';
 import { useAppState } from '../store';
@@ -21,7 +21,18 @@ export function TaskRow({ task }: { task: Task }) {
   else if (task.estimate) meta = `~${formatDuration(task.estimate)}`;
 
   return (
-    <li className={'task' + (task.done ? ' is-done' : '') + (running ? ' is-running' : '')}>
+    <li
+      className={'task' + (task.done ? ' is-done' : '') + (running ? ' is-running' : '')}
+      draggable={!task.done}
+      onDragStart={(e) => {
+        dnd.taskId = task.id;
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', task.title);
+      }}
+      onDragEnd={() => {
+        dnd.taskId = null;
+      }}
+    >
       <label className="check">
         <input
           type="checkbox"

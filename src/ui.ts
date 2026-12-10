@@ -29,3 +29,5 @@ export function useUI() {
 export const openTask = (id: string) => set({ editing: { id } });
 export const newTask = (defaults: Partial<Task> = {}) => set({ editing: { defaults } });
 export const closeEditor = () => set({ editing: null });
+
+export const dnd: { taskId: string | null } = { taskId: null };
