@@ -16,6 +16,7 @@ const state: AppState = normalizeState({
       typeId: 'e',
       notes: 'line one\nline two',
       date: '2026-12-10',
+      deadline: '2026-12-12',
       comments: [{ id: 'c1', text: 'Cut the second half', at: Date.UTC(2026, 11, 10, 15, 30) }],
     }),
     makeTask({ title: 'Plan the week', date: '2026-12-11', start: 540, end: 600, estimate: 60 }),
@@ -44,9 +45,9 @@ describe('backups', () => {
     const csv = tasksCsv(state);
     const lines = csv.split('\r\n');
     expect(csv.startsWith('﻿id,title,')).toBe(true);
-    expect(lines[1]).toContain(',"Draft, then ""edit""",2026-12-10,,,,45,yes,');
+    expect(lines[1]).toContain(',"Draft, then ""edit""",2026-12-10,2026-12-12,,,,45,yes,');
     expect(lines[1]).toContain(',Essay,writing,,"line one\nline two"');
-    expect(lines[2]).toContain(',Plan the week,2026-12-11,09:00,10:00,60,0,no,');
+    expect(lines[2]).toContain(',Plan the week,2026-12-11,,09:00,10:00,60,0,no,');
   });
 
   it('writes comments as a spreadsheet', () => {

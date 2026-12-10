@@ -12,10 +12,19 @@ describe('normalizeState', () => {
     const state = normalizeState({
       tags: [{ id: 'a', name: 'work', color: 'red' }],
       tasks: [
-        { id: '1', title: 'Write', tagIds: ['a', 'gone'], date: '2026-12-10', start: 600, end: 540 },
+        {
+          id: '1',
+          title: 'Write',
+          tagIds: ['a', 'gone'],
+          date: '2026-12-10',
+          deadline: '2026-12-12',
+          start: 600,
+          end: 540,
+        },
         {
           id: '2',
           title: 'Inbox',
+          deadline: 'friday',
           start: 600,
           end: 660,
           sessions: [
@@ -28,8 +37,14 @@ describe('normalizeState', () => {
     });
     expect(state.tags[0].color).toMatch(/^#[0-9a-f]{6}$/);
     expect(state.tasks).toHaveLength(2);
-    expect(state.tasks[0]).toMatchObject({ tagIds: ['a'], start: null, end: null, done: false });
-    expect(state.tasks[1]).toMatchObject({ date: null, start: null, sessions: [{ start: 1, end: 5 }] });
+    expect(state.tasks[0]).toMatchObject({
+      tagIds: ['a'],
+      deadline: '2026-12-12',
+      start: null,
+      end: null,
+      done: false,
+    });
+    expect(state.tasks[1]).toMatchObject({ date: null, deadline: null, start: null, sessions: [{ start: 1, end: 5 }] });
   });
 
   it('fixes up repeat rules', () => {

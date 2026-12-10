@@ -132,6 +132,7 @@ function task(v: unknown): Task | null {
     typeId: typeof v.typeId === 'string' ? v.typeId : null,
     modeIds: [...new Set(strings(v.modeIds))],
     date,
+    deadline: dateKey(v.deadline),
     start,
     end,
     estimate: num(v.estimate),

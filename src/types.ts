@@ -51,6 +51,7 @@ export interface Task {
   typeId: string | null;
   modeIds: string[];
   date: DateKey | null;
+  deadline: DateKey | null;
   start: number | null;
   end: number | null;
   estimate: number | null;

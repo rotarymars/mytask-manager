@@ -27,6 +27,7 @@ interface Draft {
   tagIds: string[];
   typeId: string | null;
   date: string;
+  deadline: string;
   start: string;
   end: string;
   estimate: string;
@@ -40,6 +41,7 @@ function toDraft(t: Partial<Task>): Draft {
     tagIds: t.tagIds ?? [],
     typeId: t.typeId ?? null,
     date: t.date ?? '',
+    deadline: t.deadline ?? '',
     start: t.start != null ? formatClock(t.start) : '',
     end: t.end != null ? formatClock(t.end) : '',
     estimate: t.estimate ? formatDuration(t.estimate) : '',
@@ -111,6 +113,7 @@ export function TaskEditor({ target }: { target: EditTarget }) {
       tagIds: draft.tagIds,
       typeId: draft.typeId,
       date: draft.date || null,
+      deadline: draft.deadline || null,
       start: start !== null ? start : null,
       end: start !== null ? end : null,
       estimate: estimate || null,
@@ -180,6 +183,10 @@ export function TaskEditor({ target }: { target: EditTarget }) {
             <input type="date" value={draft.date} onChange={(e) => change('date', e.target.value)} />
           </label>
           <label className="field">
+            <span>Deadline</span>
+            <input type="date" value={draft.deadline} onChange={(e) => change('deadline', e.target.value)} />
+          </label>
+          <label className="field">
             <span>Estimate</span>
             <input
               value={draft.estimate}
@@ -189,6 +196,9 @@ export function TaskEditor({ target }: { target: EditTarget }) {
             />
           </label>
         </div>
+        {draft.date && draft.deadline && draft.deadline < draft.date && (
+          <p className="hint is-error">The deadline is before the day it's planned for.</p>
+        )}
         {typical && (
           <p className="hint">
             {typicalLabel} {formatDuration(typical.avg)}

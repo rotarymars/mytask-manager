@@ -39,6 +39,7 @@ export function addTask(fields: Partial<Task> & { title: string }) {
     typeId: null,
     modeIds: [],
     date: null,
+    deadline: null,
     start: null,
     end: null,
     estimate: null,
