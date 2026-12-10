@@ -10,7 +10,7 @@ export interface QuickAdd {
 }
 
 const TAG = /^#((?!\d+$)[\p{L}\p{N}_-]+)$/u;
-const TYPE = /^\/((?!\d+$)[\p{L}\p{N}_-]+)$/u;
+const TYPE = /^\/((?!\d+$)(?![_-]+$)[\p{L}\p{N}_-]+)$/u;
 const DURATION = /^~?(\d+(?:\.\d+)?h|\d+h\d+m?|\d+m(?:in)?)$/i;
 const RANGE = /^@?(\d{1,2})(?::(\d{2}))?-(\d{1,2})(?::(\d{2}))?$/;
 const TIME = /^(?:@(\d{1,2})(?::(\d{2}))?|(\d{1,2}):(\d{2}))$/;

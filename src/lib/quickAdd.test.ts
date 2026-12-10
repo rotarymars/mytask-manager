@@ -52,6 +52,7 @@ describe('parseQuickAdd', () => {
     expect(parseQuickAdd('Read pages 10/20').title).toBe('Read pages 10/20');
     expect(parseQuickAdd('Lunch w/ Sam').title).toBe('Lunch w/ Sam');
     expect(parseQuickAdd('Ship part /2')).toMatchObject({ title: 'Ship part /2', type: null });
+    expect(parseQuickAdd('Plan /--')).toMatchObject({ title: 'Plan /--', type: null });
   });
 
   it('does not throw away a title made only of syntax', () => {
