@@ -1,7 +1,7 @@
 import { Pause, Play, Repeat } from 'lucide-react';
 import type { Task } from '../types';
 import { startTimer, stopTimer, toggleDone } from '../actions';
-import { dnd, openTask } from '../ui';
+import { askDuration, dnd, openTask } from '../ui';
 import { formatClock, formatDuration, formatElapsed, formatShort, formatTracked } from '../lib/dates';
 import { trackedMs } from '../lib/stats';
 import { useAppState } from '../store';
@@ -9,7 +9,7 @@ import { useNow } from '../hooks/useNow';
 import { TagList } from './TagList';
 
 export function TaskRow({ task, showDate }: { task: Task; showDate?: boolean }) {
-  const { tags, timer } = useAppState();
+  const { tags, timer, settings } = useAppState();
   const running = timer?.taskId === task.id;
   const now = useNow(1000, running);
   const taskTags = tags.filter((t) => task.tagIds.includes(t.id));
@@ -37,7 +37,10 @@ export function TaskRow({ task, showDate }: { task: Task; showDate?: boolean }) 
         <input
           type="checkbox"
           checked={task.done}
-          onChange={() => toggleDone(task.id)}
+          onChange={() => {
+            toggleDone(task.id);
+            if (!task.done && tracked === 0 && settings.askDuration) askDuration(task.id);
+          }}
           aria-label={task.done ? 'Mark as not done' : 'Mark as done'}
         />
       </label>

@@ -8,6 +8,7 @@ import { Sidebar } from './components/Sidebar';
 import { Dialogs } from './components/Dialogs';
 import { TimerBar } from './components/TimerBar';
 import { SaveWarning } from './components/SaveWarning';
+import { DurationPrompt } from './components/DurationPrompt';
 import { DayPage } from './pages/DayPage';
 import { InboxPage } from './pages/InboxPage';
 import { RoutinesPage } from './pages/RoutinesPage';
@@ -61,6 +62,7 @@ export default function App() {
         <TimerBar />
         {content()}
       </main>
+      <DurationPrompt />
       <Dialogs />
     </div>
   );

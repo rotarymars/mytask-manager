@@ -519,6 +519,54 @@ a.tag {
   margin-top: 0.6rem;
 }
 
+.duration-prompt {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  z-index: 30;
+  width: min(30rem, calc(100vw - 1rem));
+  transform: translateX(-50%);
+  padding: 0.85rem 2.6rem 0.9rem 1rem;
+  border: 1px solid var(--rule-strong);
+  border-left: 3px solid var(--margin);
+  border-radius: 4px 10px 6px 8px;
+  background: var(--paper);
+  box-shadow: 0 10px 30px -12px color-mix(in srgb, var(--ink) 35%, transparent);
+}
+
+.duration-prompt p {
+  margin: 0 0 0.6rem;
+}
+
+.duration-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.duration-choices .btn {
+  padding-inline: 0.7rem;
+}
+
+.duration-choices input {
+  width: 6rem;
+  height: 100%;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 6px;
+  background: var(--paper);
+}
+
+.duration-choices input[aria-invalid='true'] {
+  border-color: var(--margin);
+}
+
+.duration-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+}
+
 .narrow {
   max-width: 640px;
 }
@@ -1551,6 +1599,14 @@ a.tag {
 
   .page-head h1 {
     font-size: 2rem;
+  }
+
+  .duration-prompt {
+    bottom: calc(4.6rem + env(safe-area-inset-bottom));
+  }
+
+  .app:has(.timer-bar) .duration-prompt {
+    bottom: calc(8.6rem + env(safe-area-inset-bottom));
   }
 
   .quick-tip {

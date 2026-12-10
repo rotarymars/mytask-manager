@@ -6,9 +6,10 @@ export type EditTarget = { id: string } | { defaults: Partial<Task> };
 interface UIState {
   editing: EditTarget | null;
   routine: string | null;
+  asking: string | null;
 }
 
-let ui: UIState = { editing: null, routine: null };
+let ui: UIState = { editing: null, routine: null, asking: null };
 const listeners = new Set<() => void>();
 
 function set(patch: Partial<UIState>) {
@@ -34,5 +35,8 @@ export const closeEditor = () => set({ editing: null });
 export const openRoutine = (id: string) => set({ routine: id, editing: null });
 export const newRoutine = () => set({ routine: 'new', editing: null });
 export const closeRoutine = () => set({ routine: null });
+
+export const askDuration = (id: string) => set({ asking: id });
+export const closeAsk = () => set({ asking: null });
 
 export const dnd: { taskId: string | null } = { taskId: null };

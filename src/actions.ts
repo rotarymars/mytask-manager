@@ -104,6 +104,10 @@ function endTimer(s: AppState): AppState {
   };
 }
 
+export function logTime(id: string, minutes: number, end = Date.now()) {
+  setState((s) => mapTask(s, id, (t) => ({ ...t, sessions: [...t.sessions, { start: end - minutes * 60_000, end }] })));
+}
+
 export function startTimer(id: string) {
   setState((s) => ({ ...materialize(endTimer(s), id), timer: { taskId: id, start: Date.now() } }));
 }

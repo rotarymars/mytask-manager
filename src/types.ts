@@ -64,6 +64,7 @@ export interface Settings {
   dayStart: number;
   dayEnd: number;
   theme: Theme;
+  askDuration: boolean;
 }
 
 export interface AppState {

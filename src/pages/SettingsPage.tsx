@@ -71,6 +71,15 @@ function Preferences() {
         </span>
       </div>
       <p className="muted">Anything you reserve outside these hours still shows. The timeline stretches to fit it.</p>
+      <label className="setting">
+        <span>Ask how long a task took when you check it off without the timer</span>
+        <input
+          type="checkbox"
+          className="switch"
+          checked={settings.askDuration}
+          onChange={(e) => updateSettings({ askDuration: e.target.checked })}
+        />
+      </label>
       <div className="setting">
         <span id="theme">Theme</span>
         <div className="segmented" role="radiogroup" aria-labelledby="theme">

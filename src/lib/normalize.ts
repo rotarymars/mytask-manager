@@ -137,6 +137,7 @@ function settings(v: unknown): Settings {
     dayStart,
     dayEnd: hour(o.dayEnd, dayStart + 1, 24) ?? 24,
     theme: o.theme === 'light' || o.theme === 'dark' ? o.theme : 'system',
+    askDuration: o.askDuration !== false,
   };
 }
 
