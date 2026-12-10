@@ -1,10 +1,10 @@
-import { useMemo, useState } from 'react';
-import { X } from 'lucide-react';
+import { Fragment, useMemo, useState } from 'react';
+import { ChevronRight, X } from 'lucide-react';
 import type { Session, Task } from '../types';
 import { useAppState } from '../store';
-import { closeEditor, openRoutine, type EditTarget } from '../ui';
+import { closeEditor, openRoutine, openTask, type EditTarget } from '../ui';
 import { findTask } from '../lib/routines';
-import { addComment, addTask, deleteTask, updateTask } from '../actions';
+import { addComment, addSubtask, addTask, deleteTask, ensureTags, ensureType, updateTask } from '../actions';
 import {
   formatClock,
   formatClockTime,
@@ -13,15 +13,20 @@ import {
   formatTracked,
   parseClock,
   parseDuration,
+  todayKey,
 } from '../lib/dates';
 import { useNow } from '../hooks/useNow';
-import { typicalMinutes } from '../lib/stats';
+import { trackedMs, typicalMinutes } from '../lib/stats';
+import { ancestors, descendants } from '../lib/subtasks';
+import { parseQuickAdd } from '../lib/quickAdd';
+import { typeName } from '../lib/taskTypes';
 import { Modal } from './Modal';
 import { TagPicker } from './TagPicker';
 import { TypePicker } from './TypePicker';
 import { ModePicker } from './ModePicker';
 import { FreeSlots } from './FreeSlots';
 import { TaskComments } from './TaskComments';
+import { TaskSubtasks } from './TaskSubtasks';
 
 interface Draft {
   title: string;
@@ -62,6 +67,7 @@ export function TaskEditor({ target }: { target: EditTarget }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [extra, setExtra] = useState('');
   const [comment, setComment] = useState('');
+  const [subtask, setSubtask] = useState('');
   const running = !!existing && state.timer?.taskId === existing.id;
   const now = useNow(1000, running);
 
@@ -98,6 +104,9 @@ export function TaskEditor({ target }: { target: EditTarget }) {
 
   const extraMinutes = parseDuration(extra);
   const trackedTotal = draft.sessions.reduce((sum, x) => sum + x.end - x.start, 0);
+  const path = existing ? ancestors(state.tasks, existing.id) : [];
+  const below = existing ? descendants(state.tasks, existing.id) : [];
+  const trackedBelow = below.reduce((sum, t) => sum + trackedMs(t), 0);
 
   function addTime() {
     if (!extraMinutes) return;
@@ -113,10 +122,25 @@ export function TaskEditor({ target }: { target: EditTarget }) {
     setComment('');
   }
 
-  function save(e?: React.FormEvent) {
-    e?.preventDefault();
+  function postSubtask() {
+    const text = subtask.trim();
+    if (!text || !existing) return;
+    const parsed = parseQuickAdd(text, todayKey(), state.modes);
+    addSubtask(existing.id, {
+      title: parsed.title,
+      ...(parsed.tags.length > 0 && { tagIds: [...new Set([...existing.tagIds, ...ensureTags(parsed.tags)])] }),
+      ...(parsed.type && { typeId: ensureType(typeName(parsed.type)) }),
+      ...(parsed.modeIds.length > 0 && { modeIds: parsed.modeIds }),
+      ...(parsed.deadline && { deadline: parsed.deadline }),
+      ...(parsed.estimate && { estimate: parsed.estimate }),
+      ...(parsed.start !== null && { date: existing.date ?? todayKey(), start: parsed.start, end: parsed.end }),
+    });
+    setSubtask('');
+  }
+
+  function persist() {
     const title = draft.title.trim();
-    if (!title || estimateInvalid || timeInvalid) return;
+    if (!title || estimateInvalid || timeInvalid) return false;
     const fields = {
       title,
       notes: draft.notes,
@@ -133,10 +157,20 @@ export function TaskEditor({ target }: { target: EditTarget }) {
     if (existing) {
       updateTask(existing.id, fields);
       postComment();
+      postSubtask();
     } else {
       addTask(fields);
     }
-    closeEditor();
+    return true;
+  }
+
+  function save(e?: React.FormEvent) {
+    e?.preventDefault();
+    if (persist()) closeEditor();
+  }
+
+  function goTo(id: string) {
+    if (persist()) openTask(id);
   }
 
   function remove() {
@@ -152,6 +186,18 @@ export function TaskEditor({ target }: { target: EditTarget }) {
   return (
     <Modal label={existing ? 'Edit task' : 'New task'} onClose={closeEditor}>
       <form className="editor" onSubmit={save}>
+        {path.length > 0 && (
+          <nav className="editor-path" aria-label="Part of">
+            {path.map((p) => (
+              <Fragment key={p.id}>
+                <button type="button" className="link-btn" onClick={() => goTo(p.id)}>
+                  {p.title}
+                </button>
+                <ChevronRight size={13} aria-hidden />
+              </Fragment>
+            ))}
+          </nav>
+        )}
         <input
           className="editor-title"
           value={draft.title}
@@ -179,6 +225,9 @@ export function TaskEditor({ target }: { target: EditTarget }) {
             </button>
             . Changes here only affect this day.
           </p>
+        )}
+        {existing && (
+          <TaskSubtasks task={existing} text={subtask} onText={setSubtask} onAdd={postSubtask} onOpen={goTo} />
         )}
         <fieldset className="picker-field">
           <legend>Tags</legend>
@@ -277,6 +326,7 @@ export function TaskEditor({ target }: { target: EditTarget }) {
         <section className="time-spent">
           <h3>
             Time spent <span>{formatTracked(trackedTotal)}</span>
+            {trackedBelow > 0 && <small>({formatTracked(trackedTotal + trackedBelow)} with sub-tasks)</small>}
           </h3>
           {(draft.sessions.length > 0 || running) && (
             <ul className="sessions">
@@ -334,7 +384,11 @@ export function TaskEditor({ target }: { target: EditTarget }) {
         <footer className="editor-actions">
           {existing && (
             <button type="button" className="btn btn-danger" onClick={remove}>
-              {confirmDelete ? 'Click again to delete' : 'Delete'}
+              {!confirmDelete
+                ? 'Delete'
+                : below.length > 0
+                  ? `Click again to delete with ${below.length} ${below.length === 1 ? 'sub-task' : 'sub-tasks'}`
+                  : 'Click again to delete'}
             </button>
           )}
           <span className="spacer" />

@@ -1713,7 +1713,8 @@ a.type-label:hover {
 }
 
 .time-spent h3,
-.comments h3 {
+.comments h3,
+.subtask-box h3 {
   display: flex;
   gap: 0.5rem;
   margin-bottom: 0.35rem;
@@ -1723,9 +1724,14 @@ a.type-label:hover {
 }
 
 .time-spent h3 span,
-.comments h3 span {
+.comments h3 span,
+.subtask-box h3 span {
   color: var(--ink);
   font-weight: 650;
+}
+
+.time-spent h3 small {
+  font-size: inherit;
 }
 
 .sessions {
@@ -1765,6 +1771,74 @@ a.type-label:hover {
   border: 1px solid var(--rule-strong);
   border-radius: 6px;
   background: var(--paper);
+}
+
+.editor-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.3rem;
+  margin-bottom: -0.4rem;
+  font-size: 0.85rem;
+  color: var(--pencil);
+}
+
+.subtask-list {
+  list-style: none;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.subtask-list li {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 2.2rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.subtask-list .check {
+  justify-items: start;
+}
+
+.subtask-title {
+  padding: 0.35rem 0.5rem 0.35rem 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.subtask-title:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.subtask-list .is-done .subtask-title {
+  color: var(--pencil);
+  text-decoration: line-through;
+}
+
+.subtask-meta {
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--pencil);
+  font-variant-numeric: tabular-nums;
+}
+
+.subtask-new {
+  width: 100%;
+  padding: 0.35rem 0.55rem;
+  border: 1px dashed var(--rule-strong);
+  border-radius: 6px;
+  background: var(--paper);
+}
+
+.subtask-new:focus {
+  border-style: solid;
 }
 
 .comment-list {
