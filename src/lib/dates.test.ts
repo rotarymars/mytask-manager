@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   addDays,
+  byDeadline,
   daysBetween,
   formatClock,
   formatDuration,
+  formatDue,
   formatElapsed,
   isDateKey,
   parseClock,
@@ -83,5 +85,22 @@ describe('date keys', () => {
     expect(isDateKey('2027-02-29')).toBe(false);
     expect(isDateKey('2026-2-01')).toBe(false);
     expect(isDateKey(20261210)).toBe(false);
+  });
+});
+
+describe('deadlines', () => {
+  it('says when something is due in words', () => {
+    const today = '2026-12-10';
+    expect(formatDue('2026-12-10', today)).toBe('Due today');
+    expect(formatDue('2026-12-11', today)).toBe('Due tomorrow');
+    expect(formatDue('2026-12-09', today)).toBe('Due yesterday');
+    expect(formatDue('2026-12-14', today)).toBe('Due Mon');
+    expect(formatDue('2026-12-17', today)).toBe('Due Dec 17');
+    expect(formatDue('2026-12-01', today)).toBe('Due Dec 1');
+  });
+
+  it('sorts the earliest deadline first and no deadline last', () => {
+    const items = [{ deadline: null }, { deadline: '2026-12-20' }, { deadline: '2026-12-12' }];
+    expect(items.sort(byDeadline).map((i) => i.deadline)).toEqual(['2026-12-12', '2026-12-20', null]);
   });
 });

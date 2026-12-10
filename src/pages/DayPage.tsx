@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { DateKey, Task } from '../types';
 import { useAppState } from '../store';
 import { moveTasks } from '../actions';
-import { addDays, dayBounds, formatDate, formatDuration, formatTracked, formatWeekday } from '../lib/dates';
+import { addDays, byDeadline, dayBounds, formatDate, formatDuration, formatTracked, formatWeekday } from '../lib/dates';
 import { plannedMinutes, trackedBetween } from '../lib/stats';
 import { tasksForDay } from '../lib/routines';
 import { useToday } from '../hooks/useToday';
@@ -15,7 +15,7 @@ function byTime(a: Task, b: Task) {
   if (a.start !== null && b.start !== null) return a.start - b.start;
   if (a.start !== null) return -1;
   if (b.start !== null) return 1;
-  return a.createdAt - b.createdAt;
+  return byDeadline(a, b) || a.createdAt - b.createdAt;
 }
 
 export function DayPage({ date }: { date: DateKey }) {
@@ -30,6 +30,15 @@ export function DayPage({ date }: { date: DateKey }) {
       ? state.tasks
           .filter((t) => !t.done && t.date !== null && t.date < today)
           .sort((a, b) => a.date!.localeCompare(b.date!))
+      : [];
+  const dueSoon =
+    date === today
+      ? state.tasks
+          .filter(
+            (t) =>
+              !t.done && t.deadline !== null && t.deadline <= addDays(today, 2) && (t.date === null || t.date > today),
+          )
+          .sort(byDeadline)
       : [];
 
   const [from, to] = dayBounds(date);
@@ -104,7 +113,28 @@ export function DayPage({ date }: { date: DateKey }) {
               <TaskList tasks={overdue} showDate />
             </section>
           )}
-          {overdue.length > 0 && <h2 className="sheet-heading">{relative ?? formatDate(date)}</h2>}
+          {dueSoon.length > 0 && (
+            <section>
+              <h2 className="sheet-heading">
+                Due soon
+                <button
+                  className="link-btn"
+                  onClick={() =>
+                    moveTasks(
+                      dueSoon.map((t) => t.id),
+                      today,
+                    )
+                  }
+                >
+                  Do them today
+                </button>
+              </h2>
+              <TaskList tasks={dueSoon} showDate />
+            </section>
+          )}
+          {(overdue.length > 0 || dueSoon.length > 0) && (
+            <h2 className="sheet-heading">{relative ?? formatDate(date)}</h2>
+          )}
           <TaskList
             tasks={open}
             empty="Nothing planned yet. Add a task above or drag on the timeline to reserve time."

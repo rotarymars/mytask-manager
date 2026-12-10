@@ -107,6 +107,21 @@ export function formatShort(key: DateKey) {
   return shortFmt.format(parseKey(key));
 }
 
+const weekdayShortFmt = new Intl.DateTimeFormat('en-US', { weekday: 'short' });
+
+export function formatDue(key: DateKey, today: DateKey) {
+  const days = daysBetween(today, key);
+  if (days === 0) return 'Due today';
+  if (days === 1) return 'Due tomorrow';
+  if (days === -1) return 'Due yesterday';
+  if (days > 1 && days < 7) return `Due ${weekdayShortFmt.format(parseKey(key))}`;
+  return `Due ${formatShort(key)}`;
+}
+
+export function byDeadline(a: { deadline: DateKey | null }, b: { deadline: DateKey | null }) {
+  return (a.deadline ?? '9999').localeCompare(b.deadline ?? '9999');
+}
+
 export function dayBounds(key: DateKey): [number, number] {
   const start = parseKey(key);
   const end = parseKey(addDays(key, 1));

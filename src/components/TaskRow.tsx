@@ -2,7 +2,16 @@ import { MessageSquare, Pause, Play, Repeat } from 'lucide-react';
 import type { Task } from '../types';
 import { startTimer, stopTimer, toggleDone } from '../actions';
 import { askDuration, dnd, openTask } from '../ui';
-import { formatClock, formatDuration, formatElapsed, formatShort, formatTracked } from '../lib/dates';
+import {
+  addDays,
+  formatClock,
+  formatDue,
+  formatDuration,
+  formatElapsed,
+  formatShort,
+  formatTracked,
+  todayKey,
+} from '../lib/dates';
 import { trackedMs } from '../lib/stats';
 import { useAppState } from '../store';
 import { useNow } from '../hooks/useNow';
@@ -15,6 +24,8 @@ export function TaskRow({ task, showDate }: { task: Task; showDate?: boolean }) 
   const taskTags = tags.filter((t) => task.tagIds.includes(t.id));
   const taskType = types.find((t) => t.id === task.typeId);
   const tracked = trackedMs(task, timer, now);
+  const today = todayKey();
+  const due = !task.done && task.deadline ? task.deadline : null;
 
   let meta = '';
   if (running) meta = formatElapsed(tracked);
@@ -61,9 +72,14 @@ export function TaskRow({ task, showDate }: { task: Task; showDate?: boolean }) 
               </span>
             )}
           </span>
-          {(task.notes || (showDate && task.date)) && (
+          {(task.notes || (showDate && task.date) || due) && (
             <span className="task-notes">
               {showDate && task.date && <span className="task-date">{formatShort(task.date)}</span>}
+              {due && (
+                <span className={'task-due' + (due <= today ? ' is-late' : due <= addDays(today, 2) ? ' is-soon' : '')}>
+                  {formatDue(due, today)}
+                </span>
+              )}
               {task.notes}
             </span>
           )}

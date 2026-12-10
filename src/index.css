@@ -994,6 +994,20 @@ a.type-label:hover {
   font-weight: 600;
 }
 
+.task-due {
+  margin-right: 0.5rem;
+}
+
+.task-due.is-soon {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.task-due.is-late {
+  color: var(--margin);
+  font-weight: 600;
+}
+
 .page-sub {
   margin: 0.3rem 0 0;
   color: var(--pencil);

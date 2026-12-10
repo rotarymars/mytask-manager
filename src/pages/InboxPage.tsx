@@ -1,11 +1,12 @@
 import { useAppState } from '../store';
+import { byDeadline } from '../lib/dates';
 import { QuickAdd } from '../components/QuickAdd';
 import { TaskList } from '../components/TaskList';
 
 export function InboxPage() {
   const state = useAppState();
   const tasks = state.tasks.filter((t) => !t.date);
-  const open = tasks.filter((t) => !t.done);
+  const open = tasks.filter((t) => !t.done).sort((a, b) => byDeadline(a, b) || a.createdAt - b.createdAt);
   const done = tasks.filter((t) => t.done);
 
   return (
