@@ -3,18 +3,82 @@ body {
   font-family: system-ui, sans-serif;
 }
 
-main {
-  max-width: 640px;
-  margin: 2rem auto;
-  padding: 0 1rem;
+.app {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  min-height: 100vh;
 }
 
-.tasks {
+.sidebar {
+  padding: 1.5rem 1rem;
+  border-right: 1px solid #ddd;
+}
+
+.brand {
+  display: block;
+  font-weight: 700;
+  font-size: 1.25rem;
+  margin-bottom: 1.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.nav {
   list-style: none;
   padding: 0;
+  margin: 0;
 }
 
-.tasks li {
+.nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.nav a.active {
+  background: #eee;
+}
+
+.nav .count {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: #777;
+}
+
+.main {
+  padding: 2rem;
+}
+
+.page {
+  max-width: 720px;
+}
+
+.quick-add {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1px solid #ccc;
+  padding: 0.5rem 0;
+}
+
+.quick-add input {
+  flex: 1;
+  border: 0;
+  font: inherit;
+  outline: none;
+}
+
+.task-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.task {
   display: flex;
   gap: 0.5rem;
   align-items: center;
@@ -22,11 +86,18 @@ main {
   border-bottom: 1px solid #ddd;
 }
 
-.tasks li span {
+.task-title {
   flex: 1;
 }
 
-.tasks li.done span {
+.task.is-done .task-title {
   text-decoration: line-through;
+  color: #888;
+}
+
+.icon-btn {
+  border: 0;
+  background: none;
+  cursor: pointer;
   color: #888;
 }
