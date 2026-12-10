@@ -483,6 +483,21 @@ a.tag {
   font-weight: 700;
 }
 
+.choices {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+  color: var(--pencil);
+}
+
+.choices li + li {
+  margin-top: 0.35rem;
+}
+
+.choices strong {
+  color: var(--ink);
+}
+
 .compare {
   display: grid;
   grid-template-columns: 1fr 1fr;

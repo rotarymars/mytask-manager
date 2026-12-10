@@ -5,6 +5,7 @@ import { Modal } from './Modal';
 interface Props {
   backup: Backup;
   current: AppState;
+  onMerge: () => void;
   onReplace: () => void;
   onCancel: () => void;
 }
@@ -16,7 +17,7 @@ function counts(s: AppState) {
   return `${n(s.tasks.length, 'task')}, ${n(s.routines.length, 'routine')}, ${n(s.tags.length, 'tag')}`;
 }
 
-export function ImportDialog({ backup, current, onReplace, onCancel }: Props) {
+export function ImportDialog({ backup, current, onMerge, onReplace, onCancel }: Props) {
   return (
     <Modal label="Import backup" onClose={onCancel}>
       <div className="editor">
@@ -32,14 +33,25 @@ export function ImportDialog({ backup, current, onReplace, onCancel }: Props) {
             <dd>{counts(current)}</dd>
           </div>
         </dl>
-        <p className="hint">Replacing removes everything that's in this browser now and loads the backup instead.</p>
+        <ul className="choices">
+          <li>
+            <strong>Merge</strong> keeps everything from both sides. When a task was changed in both places, the newer
+            change wins, and tracked time from both is kept. Use this when you move between devices.
+          </li>
+          <li>
+            <strong>Replace</strong> removes what's in this browser now and loads only the backup.
+          </li>
+        </ul>
         <footer className="editor-actions">
-          <span className="spacer" />
           <button type="button" className="btn" onClick={onCancel}>
             Cancel
           </button>
-          <button type="button" className="btn btn-primary" onClick={onReplace}>
-            Replace my data
+          <span className="spacer" />
+          <button type="button" className="btn btn-danger" onClick={onReplace}>
+            Replace
+          </button>
+          <button type="button" className="btn btn-primary" onClick={onMerge}>
+            Merge
           </button>
         </footer>
       </div>

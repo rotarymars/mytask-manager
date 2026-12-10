@@ -1,0 +1,43 @@
+import type { AppState, Session } from '../types';
+import { normalizeState } from './normalize';
+
+type Entity = { id: string; updatedAt: number };
+
+const newer = <T extends Entity>(a: T, b: T) => (b.updatedAt > a.updatedAt ? b : a);
+
+function mergeLists<T extends Entity>(
+  local: T[],
+  incoming: T[],
+  deleted: Record<string, number>,
+  combine: (a: T, b: T) => T = newer,
+): T[] {
+  const byId = new Map<string, T>();
+  for (const item of local) byId.set(item.id, item);
+  for (const item of incoming) {
+    const existing = byId.get(item.id);
+    byId.set(item.id, existing ? combine(existing, item) : item);
+  }
+  return [...byId.values()].filter((item) => !(deleted[item.id] >= item.updatedAt));
+}
+
+function mergeSessions(a: Session[], b: Session[]) {
+  const seen = new Set(a.map((s) => `${s.start}-${s.end}`));
+  return [...a, ...b.filter((s) => !seen.has(`${s.start}-${s.end}`))].sort((x, y) => x.start - y.start);
+}
+
+export function mergeStates(local: AppState, incoming: AppState): AppState {
+  const deleted = { ...local.deleted };
+  for (const [id, at] of Object.entries(incoming.deleted)) deleted[id] = Math.max(deleted[id] ?? 0, at);
+
+  const tasks = mergeLists(local.tasks, incoming.tasks, deleted, (a, b) => ({
+    ...newer(a, b),
+    sessions: mergeSessions(a.sessions, b.sessions),
+  }));
+  const routines = mergeLists(local.routines, incoming.routines, deleted, (a, b) => ({
+    ...newer(a, b),
+    skips: [...new Set([...a.skips, ...b.skips])].sort(),
+  }));
+  const tags = mergeLists(local.tags, incoming.tags, deleted);
+
+  return normalizeState({ ...local, tasks, routines, tags, deleted });
+}

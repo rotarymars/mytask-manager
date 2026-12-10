@@ -3,6 +3,7 @@ import { Download, Upload } from 'lucide-react';
 import { setState, useAppState, useLastExport, markExported } from '../store';
 import { backupJson, backupZip, download, readBackup, type Backup } from '../lib/backup';
 import { emptyState } from '../lib/normalize';
+import { mergeStates } from '../lib/merge';
 import { todayKey } from '../lib/dates';
 import { ImportDialog } from '../components/ImportDialog';
 
@@ -47,7 +48,14 @@ export function DataPage() {
     if (!pending) return;
     setState(() => pending.state);
     setPending(null);
-    setMessage({ text: 'Backup imported.' });
+    setMessage({ text: 'Backup loaded. Your previous data was replaced.' });
+  }
+
+  function merge() {
+    if (!pending) return;
+    setState((s) => mergeStates(s, pending.state));
+    setPending(null);
+    setMessage({ text: 'Backup merged into your data.' });
   }
 
   return (
@@ -76,7 +84,10 @@ export function DataPage() {
 
       <section className="panel">
         <h2 className="section-title">Restore</h2>
-        <p>Load a .zip or .json backup to restore your tasks or bring them to another browser.</p>
+        <p>
+          Load a .zip or .json backup to restore your tasks or bring them over from another device. You can merge it
+          with what's here or replace everything.
+        </p>
         <div className="actions">
           <button className="btn" onClick={() => fileRef.current?.click()}>
             <Upload size={16} aria-hidden /> Import a backup
@@ -115,7 +126,13 @@ export function DataPage() {
       </section>
 
       {pending && (
-        <ImportDialog backup={pending} current={state} onReplace={replace} onCancel={() => setPending(null)} />
+        <ImportDialog
+          backup={pending}
+          current={state}
+          onMerge={merge}
+          onReplace={replace}
+          onCancel={() => setPending(null)}
+        />
       )}
     </div>
   );
