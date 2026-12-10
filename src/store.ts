@@ -52,3 +52,16 @@ export function useAppState() {
 window.addEventListener('beforeunload', () => {
   if (saveTimer !== undefined) save();
 });
+
+const EXPORT_KEY = `${KEY}:last-export`;
+let exportedAt = Number(localStorage.getItem(EXPORT_KEY)) || null;
+
+export function useLastExport() {
+  return useSyncExternalStore(subscribe, () => exportedAt);
+}
+
+export function markExported() {
+  exportedAt = Date.now();
+  localStorage.setItem(EXPORT_KEY, String(exportedAt));
+  listeners.forEach((l) => l());
+}

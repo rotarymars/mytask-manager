@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ChartNoAxesColumn, CalendarCheck, CalendarRange, Inbox, Plus, Repeat } from 'lucide-react';
+import { ChartNoAxesColumn, CalendarCheck, CalendarRange, HardDrive, Inbox, Plus, Repeat } from 'lucide-react';
 import { useAppState } from '../store';
 import { addTag } from '../actions';
 import { navigate } from '../hooks/useRoute';
@@ -88,6 +88,10 @@ export function Sidebar({ page, param }: { page: string; param?: string }) {
           <p className="side-hint">Tags group similar tasks so you can see how long each kind takes.</p>
         )}
       </div>
+      <a href="#/data" className={'side-data' + (page === 'data' ? ' active' : '')}>
+        <HardDrive size={18} aria-hidden />
+        <span className="label">Data</span>
+      </a>
     </nav>
   );
 }

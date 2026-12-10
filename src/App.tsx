@@ -10,6 +10,7 @@ import { RoutinesPage } from './pages/RoutinesPage';
 import { WeekPage } from './pages/WeekPage';
 import { StatsPage } from './pages/StatsPage';
 import { TagPage } from './pages/TagPage';
+import { DataPage } from './pages/DataPage';
 
 export default function App() {
   const [page = 'today', param] = useRoute();
@@ -28,6 +29,8 @@ export default function App() {
         return <StatsPage />;
       case 'tags':
         return <TagPage id={param ?? ''} />;
+      case 'data':
+        return <DataPage />;
       default:
         return <DayPage key={day} date={day} />;
     }

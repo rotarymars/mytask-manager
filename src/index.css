@@ -201,6 +201,29 @@ h3 {
   color: var(--pencil);
 }
 
+.side-data {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: auto;
+  padding: 0.45rem 0.6rem;
+  border-radius: 6px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.side-data svg {
+  color: var(--pencil);
+}
+
+.side-data:hover {
+  background: color-mix(in srgb, var(--rule) 55%, transparent);
+}
+
+.side-data.active .label {
+  background: linear-gradient(transparent 52%, var(--hl-soft) 52%, var(--hl-soft) 94%, transparent 94%);
+}
+
 .main {
   padding: 2.5rem 3rem 4rem;
   min-width: 0;
@@ -416,6 +439,64 @@ a.tag {
 
 .history .bar-col {
   width: 40%;
+}
+
+.narrow {
+  max-width: 640px;
+}
+
+.panel {
+  padding: 1.25rem 0 1.5rem;
+  border-top: 1px solid var(--rule-strong);
+}
+
+.panel p {
+  margin: 0 0 0.9rem;
+  max-width: 62ch;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.actions .muted {
+  font-size: 0.9rem;
+}
+
+.notice {
+  margin: 0.9rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--pen);
+  background: color-mix(in srgb, var(--pen) 8%, transparent);
+}
+
+.notice.is-error {
+  border-left-color: var(--margin);
+  background: color-mix(in srgb, var(--margin) 8%, transparent);
+}
+
+.dialog-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin: 0;
+}
+
+.compare dt {
+  font-size: 0.85rem;
+  color: var(--pencil);
+}
+
+.compare dd {
+  margin: 0.15rem 0 0;
 }
 
 .figures {
