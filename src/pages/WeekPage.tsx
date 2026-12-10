@@ -20,7 +20,9 @@ export function WeekPage({ date }: { date: DateKey }) {
   const thisWeek = startOfWeek(today, state.settings.weekStart);
 
   function header(day: DateKey) {
-    const loose = (byDay.get(day) ?? []).filter((t) => !t.done && t.start === null);
+    const open = (byDay.get(day) ?? []).filter((t) => !t.done);
+    const ids = new Set(open.map((t) => t.id));
+    const loose = open.filter((t) => t.start === null && !(t.parentId && ids.has(t.parentId)));
     return (
       <>
         <a className="week-day" href={`#/day/${day}`}>
