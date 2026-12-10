@@ -7,6 +7,7 @@ describe('parseQuickAdd', () => {
       title: 'Call the bank',
       tags: [],
       type: null,
+      deadline: null,
       estimate: null,
       start: null,
       end: null,
@@ -58,5 +59,28 @@ describe('parseQuickAdd', () => {
   it('does not throw away a title made only of syntax', () => {
     expect(parseQuickAdd('#work 30m')).toMatchObject({ title: '#work 30m', tags: [], estimate: null });
     expect(parseQuickAdd('/reading')).toMatchObject({ title: '/reading', type: null });
+  });
+});
+
+describe('deadlines in quick add', () => {
+  const today = '2026-12-10';
+
+  it.each([
+    ['Essay !fri', '2026-12-11'],
+    ['Essay !thurs', '2026-12-17'],
+    ['Essay !today', '2026-12-10'],
+    ['Essay !tomorrow', '2026-12-11'],
+    ['Essay !12/24', '2026-12-24'],
+    ['Essay !1/5', '2027-01-05'],
+    ['Essay !2027-02-01', '2027-02-01'],
+    ['Essay due !monday', '2026-12-14'],
+  ])('reads %s', (input, deadline) => {
+    expect(parseQuickAdd(input, today)).toMatchObject({ title: 'Essay', deadline });
+  });
+
+  it('leaves other exclamation marks in the title', () => {
+    expect(parseQuickAdd('Hooray !wow', today)).toMatchObject({ title: 'Hooray !wow', deadline: null });
+    expect(parseQuickAdd('Fix !2/30', today)).toMatchObject({ title: 'Fix !2/30', deadline: null });
+    expect(parseQuickAdd('Why !!', today).title).toBe('Why !!');
   });
 });

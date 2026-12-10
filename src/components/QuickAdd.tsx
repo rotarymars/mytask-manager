@@ -4,7 +4,7 @@ import type { DateKey } from '../types';
 import { useAppState } from '../store';
 import { addTask, ensureTags, ensureType } from '../actions';
 import { parseQuickAdd } from '../lib/quickAdd';
-import { formatClock, formatDuration, todayKey } from '../lib/dates';
+import { formatClock, formatDue, formatDuration, todayKey } from '../lib/dates';
 import { tagStyle } from '../lib/colors';
 import { findType, typeName } from '../lib/taskTypes';
 
@@ -27,6 +27,7 @@ export function QuickAdd({ date = null, placeholder = 'Add a task' }: Props) {
       date: parsed.start !== null ? (date ?? todayKey()) : date,
       tagIds: ensureTags(parsed.tags),
       typeId: parsed.type ? ensureType(typeName(parsed.type)) : null,
+      deadline: parsed.deadline,
       estimate: parsed.estimate,
       start: parsed.start,
       end: parsed.end,
@@ -34,7 +35,12 @@ export function QuickAdd({ date = null, placeholder = 'Add a task' }: Props) {
     setText('');
   }
 
-  const found = parsed.tags.length > 0 || parsed.type !== null || parsed.estimate !== null || parsed.start !== null;
+  const found =
+    parsed.tags.length > 0 ||
+    parsed.type !== null ||
+    parsed.deadline !== null ||
+    parsed.estimate !== null ||
+    parsed.start !== null;
   const type = parsed.type ? findType(types, parsed.type) : undefined;
 
   return (
@@ -49,7 +55,7 @@ export function QuickAdd({ date = null, placeholder = 'Add a task' }: Props) {
         aria-label={placeholder}
         aria-describedby="quick-add-found"
       />
-      {focused && !text && <span className="quick-tip">Try #tag, /type, 30m or 9:00-10:00</span>}
+      {focused && !text && <span className="quick-tip">Try #tag, /type, !fri, 30m or 9:00-10:00</span>}
       <div id="quick-add-found" className="quick-found" aria-live="polite">
         {found && (
           <>
@@ -73,6 +79,7 @@ export function QuickAdd({ date = null, placeholder = 'Add a task' }: Props) {
                 </span>
               );
             })}
+            {parsed.deadline && <span className="task-due">{formatDue(parsed.deadline, todayKey())}</span>}
             {parsed.estimate !== null && <span>~{formatDuration(parsed.estimate)}</span>}
             {parsed.start !== null && parsed.end !== null && (
               <span>
