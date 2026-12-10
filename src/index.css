@@ -511,6 +511,58 @@ a.type-label:hover {
   width: 40%;
 }
 
+.mode-starters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.mode-starters p {
+  flex: 1 1 22rem;
+  margin: 0;
+}
+
+.mode-brushes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 1.1rem;
+}
+
+.mode-brushes .picker-new {
+  flex: 0 1 14rem;
+}
+
+.mode-brush {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.65rem;
+  border: 1px dashed var(--rule-strong);
+  border-radius: 6px;
+  background: none;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.mode-brush[aria-checked='true'] {
+  border-style: solid;
+  border-color: var(--ink);
+  background: var(--paper-2);
+  font-weight: 600;
+}
+
+.mode-swatch {
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 2px 5px 2px 5px;
+  background: color-mix(in srgb, var(--mode) 85%, transparent);
+}
+
 .save-warning {
   max-width: 880px;
   margin: 0 0 1.25rem;

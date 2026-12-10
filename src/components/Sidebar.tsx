@@ -1,5 +1,14 @@
 import { useRef, useState } from 'react';
-import { ChartNoAxesColumn, CalendarCheck, CalendarRange, Inbox, Plus, Repeat, Settings } from 'lucide-react';
+import {
+  CalendarCheck,
+  CalendarClock,
+  CalendarRange,
+  ChartNoAxesColumn,
+  Inbox,
+  Plus,
+  Repeat,
+  Settings,
+} from 'lucide-react';
 import { useAppState, useLastExport } from '../store';
 import { addTag } from '../actions';
 import { navigate } from '../hooks/useRoute';
@@ -11,6 +20,7 @@ const links = [
   { page: 'week', label: 'Week', icon: CalendarRange },
   { page: 'inbox', label: 'Inbox', icon: Inbox },
   { page: 'routines', label: 'Routines', icon: Repeat },
+  { page: 'modes', label: 'Modes', icon: CalendarClock },
   { page: 'stats', label: 'Stats', icon: ChartNoAxesColumn },
 ];
 

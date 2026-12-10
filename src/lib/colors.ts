@@ -18,3 +18,7 @@ export function nextColor(used: string[]): string {
 export function tagStyle(color: string) {
   return { '--tag': color } as React.CSSProperties;
 }
+
+export function modeStyle(color: string) {
+  return { '--mode': color } as React.CSSProperties;
+}

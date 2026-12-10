@@ -12,6 +12,7 @@ import { DurationPrompt } from './components/DurationPrompt';
 import { DayPage } from './pages/DayPage';
 import { InboxPage } from './pages/InboxPage';
 import { RoutinesPage } from './pages/RoutinesPage';
+import { ModesPage } from './pages/ModesPage';
 import { WeekPage } from './pages/WeekPage';
 import { StatsPage } from './pages/StatsPage';
 import { TagPage } from './pages/TagPage';
@@ -43,6 +44,8 @@ export default function App() {
         return <InboxPage />;
       case 'routines':
         return <RoutinesPage />;
+      case 'modes':
+        return <ModesPage />;
       case 'week':
         return <WeekPage date={day} />;
       case 'stats':

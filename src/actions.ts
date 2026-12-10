@@ -193,11 +193,11 @@ export function deleteType(id: string) {
   }));
 }
 
-export function addMode(name: string) {
+export function addMode(name: string, color?: string) {
   const id = uid();
   setState((s) => ({
     ...s,
-    modes: [...s.modes, { id, name, color: nextColor(s.modes.map((m) => m.color)), updatedAt: Date.now() }],
+    modes: [...s.modes, { id, name, color: color ?? nextColor(s.modes.map((m) => m.color)), updatedAt: Date.now() }],
   }));
   return id;
 }
