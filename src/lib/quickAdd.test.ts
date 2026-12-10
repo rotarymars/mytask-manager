@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { TimeMode } from '../types';
 import { parseQuickAdd } from './quickAdd';
 
 describe('parseQuickAdd', () => {
@@ -7,6 +8,7 @@ describe('parseQuickAdd', () => {
       title: 'Call the bank',
       tags: [],
       type: null,
+      modeIds: [],
       deadline: null,
       estimate: null,
       start: null,
@@ -82,5 +84,28 @@ describe('deadlines in quick add', () => {
     expect(parseQuickAdd('Hooray !wow', today)).toMatchObject({ title: 'Hooray !wow', deadline: null });
     expect(parseQuickAdd('Fix !2/30', today)).toMatchObject({ title: 'Fix !2/30', deadline: null });
     expect(parseQuickAdd('Why !!', today).title).toBe('Why !!');
+  });
+});
+
+describe('modes in quick add', () => {
+  const modes: TimeMode[] = [
+    { id: 't', name: 'On the train', color: '#82cfff', updatedAt: 0 },
+    { id: 'f', name: 'Free', color: '#9be36d', updatedAt: 0 },
+  ];
+
+  it('picks up modes it knows by any word of their name', () => {
+    expect(parseQuickAdd('Flashcards @train @free @Train', '2026-12-10', modes)).toMatchObject({
+      title: 'Flashcards',
+      modeIds: ['t', 'f'],
+    });
+  });
+
+  it('keeps unknown names and times in their place', () => {
+    expect(parseQuickAdd('Email @sam', '2026-12-10', modes)).toMatchObject({ title: 'Email @sam', modeIds: [] });
+    expect(parseQuickAdd('Gym @18 @free', '2026-12-10', modes)).toMatchObject({
+      title: 'Gym',
+      start: 1080,
+      modeIds: ['f'],
+    });
   });
 });

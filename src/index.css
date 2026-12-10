@@ -1435,6 +1435,21 @@ a.type-label:hover {
   background: color-mix(in srgb, var(--mode) 22%, transparent);
 }
 
+.mode-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+}
+
+.mode-chip::before {
+  content: '';
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--mode) 80%, var(--ink));
+}
+
 .mode-pips {
   display: inline-flex;
   align-items: center;

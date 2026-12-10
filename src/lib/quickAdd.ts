@@ -1,10 +1,12 @@
-import type { DateKey } from '../types';
+import type { DateKey, TimeMode } from '../types';
 import { addDays, isDateKey, parseDuration, parseKey, todayKey } from './dates';
+import { findMode } from './modes';
 
 export interface QuickAdd {
   title: string;
   tags: string[];
   type: string | null;
+  modeIds: string[];
   deadline: DateKey | null;
   estimate: number | null;
   start: number | null;
@@ -17,6 +19,7 @@ const DURATION = /^~?(\d+(?:\.\d+)?h|\d+h\d+m?|\d+m(?:in)?)$/i;
 const RANGE = /^@?(\d{1,2})(?::(\d{2}))?-(\d{1,2})(?::(\d{2}))?$/;
 const TIME = /^(?:@(\d{1,2})(?::(\d{2}))?|(\d{1,2}):(\d{2}))$/;
 const DUE = /^!(\S+)$/;
+const MODE = /^@([\p{L}_][\p{L}\p{N}_-]*)$/u;
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
 function minutes(h: string, m = '0') {
@@ -39,9 +42,10 @@ export function parseDue(word: string, today: DateKey): DateKey | null {
   return key(year) < today ? key(year + 1) : key(year);
 }
 
-export function parseQuickAdd(input: string, today = todayKey()): QuickAdd {
+export function parseQuickAdd(input: string, today = todayKey(), modes: TimeMode[] = []): QuickAdd {
   const kept: string[] = [];
   const tags: string[] = [];
+  const modeIds: string[] = [];
   let type: string | null = null;
   let deadline: DateKey | null = null;
   let estimate: number | null = null;
@@ -57,6 +61,13 @@ export function parseQuickAdd(input: string, today = todayKey()): QuickAdd {
     if ((m = TYPE.exec(word))) {
       type = m[1];
       continue;
+    }
+    if ((m = MODE.exec(word))) {
+      const mode = findMode(modes, m[1]);
+      if (mode) {
+        if (!modeIds.includes(mode.id)) modeIds.push(mode.id);
+        continue;
+      }
     }
     if (deadline === null && (m = DUE.exec(word))) {
       const due = parseDue(m[1], today);
@@ -92,8 +103,17 @@ export function parseQuickAdd(input: string, today = todayKey()): QuickAdd {
 
   const title = kept.join(' ');
   if (!title) {
-    return { title: input.trim(), tags: [], type: null, deadline: null, estimate: null, start: null, end: null };
+    return {
+      title: input.trim(),
+      tags: [],
+      type: null,
+      modeIds: [],
+      deadline: null,
+      estimate: null,
+      start: null,
+      end: null,
+    };
   }
   if (start !== null && end === null) end = Math.min(1440, start + (estimate ?? 30));
-  return { title, tags, type, deadline, estimate, start, end };
+  return { title, tags, type, modeIds, deadline, estimate, start, end };
 }

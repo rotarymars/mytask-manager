@@ -5,7 +5,7 @@ import { useAppState } from '../store';
 import { addTask, ensureTags, ensureType } from '../actions';
 import { parseQuickAdd } from '../lib/quickAdd';
 import { formatClock, formatDue, formatDuration, todayKey } from '../lib/dates';
-import { tagStyle } from '../lib/colors';
+import { modeStyle, tagStyle } from '../lib/colors';
 import { findType, typeName } from '../lib/taskTypes';
 
 interface Props {
@@ -14,10 +14,10 @@ interface Props {
 }
 
 export function QuickAdd({ date = null, placeholder = 'Add a task' }: Props) {
-  const { tags, types } = useAppState();
+  const { tags, types, modes } = useAppState();
   const [text, setText] = useState('');
   const [focused, setFocused] = useState(false);
-  const parsed = useMemo(() => parseQuickAdd(text), [text]);
+  const parsed = useMemo(() => parseQuickAdd(text, todayKey(), modes), [text, modes]);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -27,6 +27,7 @@ export function QuickAdd({ date = null, placeholder = 'Add a task' }: Props) {
       date: parsed.start !== null ? (date ?? todayKey()) : date,
       tagIds: ensureTags(parsed.tags),
       typeId: parsed.type ? ensureType(typeName(parsed.type)) : null,
+      modeIds: parsed.modeIds,
       deadline: parsed.deadline,
       estimate: parsed.estimate,
       start: parsed.start,
@@ -38,6 +39,7 @@ export function QuickAdd({ date = null, placeholder = 'Add a task' }: Props) {
   const found =
     parsed.tags.length > 0 ||
     parsed.type !== null ||
+    parsed.modeIds.length > 0 ||
     parsed.deadline !== null ||
     parsed.estimate !== null ||
     parsed.start !== null;
@@ -55,7 +57,7 @@ export function QuickAdd({ date = null, placeholder = 'Add a task' }: Props) {
         aria-label={placeholder}
         aria-describedby="quick-add-found"
       />
-      {focused && !text && <span className="quick-tip">Try #tag, /type, !fri, 30m or 9:00-10:00</span>}
+      {focused && !text && <span className="quick-tip">Try #tag, /type, @mode, !fri, 30m or 9:00-10:00</span>}
       <div id="quick-add-found" className="quick-found" aria-live="polite">
         {found && (
           <>
@@ -79,6 +81,13 @@ export function QuickAdd({ date = null, placeholder = 'Add a task' }: Props) {
                 </span>
               );
             })}
+            {modes
+              .filter((m) => parsed.modeIds.includes(m.id))
+              .map((m) => (
+                <span key={m.id} className="mode-chip" style={modeStyle(m.color)}>
+                  {m.name}
+                </span>
+              ))}
             {parsed.deadline && <span className="task-due">{formatDue(parsed.deadline, todayKey())}</span>}
             {parsed.estimate !== null && <span>~{formatDuration(parsed.estimate)}</span>}
             {parsed.start !== null && parsed.end !== null && (
