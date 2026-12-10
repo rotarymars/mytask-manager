@@ -92,7 +92,10 @@ describe('searchTasks', () => {
   it('gives a snippet of where the word was found outside the title', () => {
     const hits = searchTasks(state, parseQuery('proofs'));
     expect(hits[0].snippet).toBe('…on page 40, the ones with the long proofs that nobody could finish in class');
-    expect(searchTasks(state, parseQuery('redo'))[0].snippet).toBe('Redo exercises 4 to 6');
+    expect(searchTasks(state, parseQuery('redo'))[0]).toMatchObject({
+      snippet: 'Redo exercises 4 to 6',
+      inComment: true,
+    });
     expect(searchTasks(state, parseQuery('chapter'))[0].snippet).toBeNull();
   });
 });

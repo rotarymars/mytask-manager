@@ -153,6 +153,23 @@ h3 {
   color: var(--ink);
 }
 
+.nav kbd {
+  margin-left: auto;
+  min-width: 1.3rem;
+  padding: 0 0.3rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1.3rem;
+  text-align: center;
+  color: var(--pencil);
+}
+
+.phone-bar {
+  display: none;
+}
+
 .nav .count {
   margin-left: auto;
   font-size: 0.85rem;
@@ -1045,8 +1062,16 @@ a.type-label:hover {
 
 .task-date {
   margin-right: 0.5rem;
-  color: var(--margin);
   font-weight: 600;
+}
+
+.task-date.is-late {
+  color: var(--margin);
+}
+
+.snippet-icon {
+  margin-right: 0.25rem;
+  vertical-align: -1px;
 }
 
 .task-due {
@@ -1142,6 +1167,48 @@ a.type-label:hover {
 
 .quick-add input::placeholder {
   color: var(--pencil);
+}
+
+.search-box {
+  display: grid;
+  grid-template-columns: var(--margin-x) minmax(0, 1fr);
+  align-items: center;
+  min-height: 3.2rem;
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.search-box svg {
+  justify-self: center;
+  color: var(--pencil);
+}
+
+.search-input {
+  min-width: 0;
+  padding: 0.55rem 0.85rem;
+  border: 0;
+  background: none;
+  font-size: 1.1rem;
+  outline: none;
+}
+
+.search-input::placeholder {
+  color: var(--pencil);
+}
+
+mark {
+  padding: 0 1px;
+  border-radius: 2px 4px 3px 4px;
+  background: var(--hl-soft);
+  color: inherit;
+}
+
+.routine-mark {
+  color: var(--pencil);
+  cursor: default;
+}
+
+.show-more {
+  margin: 0.6rem 0 0 calc(var(--margin-x) + 0.85rem);
 }
 
 .task-list {
@@ -2172,8 +2239,23 @@ a.type-label:hover {
   }
 
   .brand,
-  .side-tags {
+  .side-tags,
+  .nav-search {
     display: none;
+  }
+
+  .phone-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: -0.5rem 0 1rem;
+  }
+
+  .phone-bar .brand {
+    display: block;
+    margin: 0;
+    padding: 0;
+    font-size: 1.35rem;
   }
 
   .nav {

@@ -7,6 +7,7 @@ import {
   Inbox,
   Plus,
   Repeat,
+  Search,
   Settings,
 } from 'lucide-react';
 import { useAppState, useLastExport } from '../store';
@@ -51,6 +52,13 @@ export function Sidebar({ page, param }: { page: string; param?: string }) {
         mytask
       </a>
       <ul className="nav">
+        <li className="nav-search">
+          <a href="#/search" className={page === 'search' ? 'active' : undefined}>
+            <Search size={18} aria-hidden />
+            <span className="label">Search</span>
+            <kbd title="Press / to search">/</kbd>
+          </a>
+        </li>
         {links.map(({ page: p, label, icon: Icon }) => (
           <li key={p}>
             <a href={`#/${p}`} className={page === p ? 'active' : undefined}>

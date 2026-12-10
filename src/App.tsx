@@ -1,4 +1,5 @@
 import { useLayoutEffect } from 'react';
+import { Search } from 'lucide-react';
 import type { Theme } from './types';
 import { useAppState } from './store';
 import { useRoute } from './hooks/useRoute';
@@ -18,6 +19,8 @@ import { StatsPage } from './pages/StatsPage';
 import { TagPage } from './pages/TagPage';
 import { TypePage } from './pages/TypePage';
 import { SettingsPage } from './pages/SettingsPage';
+import { SearchPage } from './pages/SearchPage';
+import { useSearchKey } from './hooks/useSearchKey';
 
 function useTheme(theme: Theme) {
   useLayoutEffect(() => {
@@ -31,10 +34,19 @@ function useTheme(theme: Theme) {
   }, [theme]);
 }
 
+function decode(param = '') {
+  try {
+    return decodeURIComponent(param);
+  } catch {
+    return param;
+  }
+}
+
 export default function App() {
   const [page = 'today', param] = useRoute();
   useTheme(useAppState().settings.theme);
   const today = useToday();
+  useSearchKey();
   const day = isDateKey(param) ? param : today;
   const active = page === 'types' ? 'stats' : page === 'day' && day === today ? 'today' : page;
 
@@ -56,6 +68,8 @@ export default function App() {
         return <TypePage id={param ?? ''} />;
       case 'settings':
         return <SettingsPage />;
+      case 'search':
+        return <SearchPage initial={decode(param)} />;
       default:
         return <DayPage key={day} date={day} />;
     }
@@ -65,6 +79,14 @@ export default function App() {
     <div className="app">
       <Sidebar page={active} param={param} />
       <main className="main">
+        <header className="phone-bar">
+          <a className="brand" href="#/today">
+            mytask
+          </a>
+          <a className="icon-btn" href="#/search" aria-label="Search">
+            <Search size={19} />
+          </a>
+        </header>
         <SaveWarning />
         <TimerBar />
         {content()}

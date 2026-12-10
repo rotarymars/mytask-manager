@@ -17,6 +17,8 @@ import { progress } from '../lib/subtasks';
 import { useAppState } from '../store';
 import { useNow } from '../hooks/useNow';
 import { TagList } from './TagList';
+import { Highlight } from './Highlight';
+import type { Match } from './TaskList';
 
 interface Props {
   task: Task;
@@ -24,9 +26,10 @@ interface Props {
   depth?: number;
   under?: Task;
   fold?: boolean;
+  match?: Match;
 }
 
-export function TaskRow({ task, showDate, depth = 0, under, fold }: Props) {
+export function TaskRow({ task, showDate, depth = 0, under, fold, match }: Props) {
   const { tasks, tags, types, modes, timer, settings } = useAppState();
   const running = timer?.taskId === task.id;
   const now = useNow(1000, running);
@@ -73,7 +76,9 @@ export function TaskRow({ task, showDate, depth = 0, under, fold }: Props) {
         <span className="task-when">{task.start !== null ? formatClock(task.start) : ''}</span>
         <span className="task-text">
           <span className="title-line">
-            <span className="title-text">{task.title}</span>
+            <span className="title-text">
+              {match ? <Highlight text={task.title} words={match.words} /> : task.title}
+            </span>
             {task.routineId && <Repeat className="routine-icon" size={13} aria-label="Routine" />}
             {task.comments.length > 0 && (
               <span className="comment-count" title="Comments">
@@ -85,16 +90,27 @@ export function TaskRow({ task, showDate, depth = 0, under, fold }: Props) {
               </span>
             )}
           </span>
-          {(task.notes || (showDate && task.date) || due || parent) && (
+          {(task.notes || (showDate && task.date) || due || parent || match?.snippet) && (
             <span className="task-notes">
-              {showDate && task.date && <span className="task-date">{formatShort(task.date)}</span>}
+              {showDate && task.date && (
+                <span className={'task-date' + (!task.done && task.date < today ? ' is-late' : '')}>
+                  {formatShort(task.date)}
+                </span>
+              )}
               {parent && <span className="task-parent">in {parent.title}</span>}
               {due && (
                 <span className={'task-due' + (due <= today ? ' is-late' : due <= addDays(today, 2) ? ' is-soon' : '')}>
                   {formatDue(due, today)}
                 </span>
               )}
-              {task.notes}
+              {match?.snippet ? (
+                <>
+                  {match.inComment && <MessageSquare className="snippet-icon" size={11} aria-label="Comment" />}
+                  <Highlight text={match.snippet} words={match.words} />
+                </>
+              ) : (
+                task.notes
+              )}
             </span>
           )}
         </span>

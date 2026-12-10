@@ -67,6 +67,7 @@ export interface Hit<T> {
   item: T;
   score: number;
   snippet: string | null;
+  inComment: boolean;
 }
 
 interface Folded {
@@ -120,6 +121,7 @@ function match<T extends Task | Routine>(state: AppState, item: T, q: Query): Hi
   const labels = fold([...tagNames, typeName ?? ''].join(' '));
   let score = 0;
   let snippet: string | null = null;
+  let inComment = false;
   for (const w of q.words) {
     const inTitle = f.title.includes(w);
     const inLabels = labels.includes(w);
@@ -129,10 +131,13 @@ function match<T extends Task | Routine>(state: AppState, item: T, q: Query): Hi
     score += (inTitle ? 4 : 0) + (inLabels ? 2 : 0) + (inNotes ? 1 : 0) + (comment >= 0 ? 1 : 0);
     if (!inTitle && !snippet) {
       if (inNotes) snippet = excerpt(item.notes, w);
-      else if (comment >= 0 && 'comments' in item) snippet = excerpt(item.comments[comment].text, w);
+      else if (comment >= 0 && 'comments' in item) {
+        snippet = excerpt(item.comments[comment].text, w);
+        inComment = true;
+      }
     }
   }
-  return { item, score, snippet };
+  return { item, score, snippet, inComment };
 }
 
 export function searchTasks(state: AppState, q: Query): Hit<Task>[] {
