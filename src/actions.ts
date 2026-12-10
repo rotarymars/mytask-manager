@@ -1,10 +1,11 @@
 import { getState, setState } from './store';
-import type { AppState, Routine, Settings, Tag, Task, TaskType } from './types';
+import type { AppState, DateKey, ModeDay, Routine, Settings, Tag, Task, TaskType, TimeMode } from './types';
 import { uid } from './lib/id';
 import { nextColor } from './lib/colors';
 import { makeOccurrence, parseOccurrenceId } from './lib/routines';
 import { todayKey } from './lib/dates';
 import { findType } from './lib/taskTypes';
+import { paint, paintOverrides, sameSpans, tidy } from './lib/modes';
 
 const touch = <T extends { updatedAt: number }>(x: T): T => ({ ...x, updatedAt: Date.now() });
 
@@ -190,6 +191,65 @@ export function deleteType(id: string) {
     routines: s.routines.map(strip),
     deleted: tombstone(s, id),
   }));
+}
+
+export function addMode(name: string) {
+  const id = uid();
+  setState((s) => ({
+    ...s,
+    modes: [...s.modes, { id, name, color: nextColor(s.modes.map((m) => m.color)), updatedAt: Date.now() }],
+  }));
+  return id;
+}
+
+export function updateMode(id: string, patch: Partial<TimeMode>) {
+  setState((s) => ({ ...s, modes: s.modes.map((m) => (m.id === id ? touch({ ...m, ...patch }) : m)) }));
+}
+
+export function deleteMode(id: string) {
+  const strip = <T extends { modeIds: string[]; updatedAt: number }>(x: T): T =>
+    x.modeIds.includes(id) ? touch({ ...x, modeIds: x.modeIds.filter((m) => m !== id) }) : x;
+  const unpaint = (d: ModeDay): ModeDay =>
+    d.spans.some((sp) => sp.modeId === id) ? touch({ ...d, spans: tidy(d.spans.filter((sp) => sp.modeId !== id)) }) : d;
+  setState((s) => ({
+    ...s,
+    modes: s.modes.filter((m) => m.id !== id),
+    modeWeek: s.modeWeek.map(unpaint),
+    modeDays: s.modeDays.map(unpaint),
+    tasks: s.tasks.map(strip),
+    routines: s.routines.map(strip),
+    deleted: tombstone(s, id),
+  }));
+}
+
+export function paintWeek(weekdays: number[], start: number, end: number, modeId: string | null) {
+  setState((s) => {
+    let changed = false;
+    const modeWeek = s.modeWeek.map((d, i) => {
+      if (!weekdays.includes(i)) return d;
+      const spans = paint(d.spans, start, end, modeId);
+      if (sameSpans(spans, d.spans)) return d;
+      changed = true;
+      return touch({ ...d, spans });
+    });
+    return changed ? { ...s, modeWeek } : s;
+  });
+}
+
+export function paintDates(dates: DateKey[], start: number, end: number, modeId: string | null) {
+  setState((s) => {
+    const { modeDays, removed } = paintOverrides(s, dates, start, end, modeId);
+    if (modeDays === s.modeDays) return s;
+    return { ...s, modeDays, deleted: removed.length ? tombstone(s, ...removed) : s.deleted };
+  });
+}
+
+export function resetDates(dates: DateKey[]) {
+  setState((s) => {
+    const gone = s.modeDays.filter((d) => dates.includes(d.id)).map((d) => d.id);
+    if (!gone.length) return s;
+    return { ...s, modeDays: s.modeDays.filter((d) => !gone.includes(d.id)), deleted: tombstone(s, ...gone) };
+  });
 }
 
 export function addRoutine(fields: Partial<Routine> & { title: string }) {
