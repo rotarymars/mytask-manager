@@ -84,12 +84,21 @@ export function sessionsCsv(state: AppState) {
   return csv(rows);
 }
 
+export function commentsCsv(state: AppState) {
+  const rows: Cell[][] = [['task_id', 'task', 'date', 'written_at', 'comment']];
+  for (const t of state.tasks) {
+    for (const c of t.comments) rows.push([t.id, t.title, toKey(new Date(c.at)), iso(c.at), c.text]);
+  }
+  return csv(rows);
+}
+
 export function backupZip(state: AppState) {
   return zipSync(
     {
       'data.json': strToU8(backupJson(state)),
       'tasks.csv': strToU8(tasksCsv(state)),
       'sessions.csv': strToU8(sessionsCsv(state)),
+      'comments.csv': strToU8(commentsCsv(state)),
     },
     { level: 6 },
   );

@@ -199,7 +199,7 @@ export function SettingsPage() {
         <h2 className="section-title">Back up</h2>
         <p>
           Download a backup now and then, so clearing your browser doesn't take your tasks with it. The zip file also
-          has spreadsheets of your tasks and tracked time.
+          has spreadsheets of your tasks, tracked time and comments.
         </p>
         <div className="actions">
           <button className="btn btn-primary" onClick={exportZip}>

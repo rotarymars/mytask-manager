@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { strToU8, zipSync } from 'fflate';
 import type { AppState } from '../types';
 import { finished, makeTask } from '../test/factories';
-import { backupJson, backupZip, parseBackup, tasksCsv } from './backup';
+import { backupJson, backupZip, commentsCsv, parseBackup, tasksCsv } from './backup';
 import { emptyState, normalizeState } from './normalize';
 
 const state: AppState = normalizeState({
@@ -16,6 +16,7 @@ const state: AppState = normalizeState({
       typeId: 'e',
       notes: 'line one\nline two',
       date: '2026-12-10',
+      comments: [{ id: 'c1', text: 'Cut the second half', at: Date.UTC(2026, 11, 10, 15, 30) }],
     }),
     makeTask({ title: 'Plan the week', date: '2026-12-11', start: 540, end: 600, estimate: 60 }),
   ],
@@ -46,5 +47,12 @@ describe('backups', () => {
     expect(lines[1]).toContain(',"Draft, then ""edit""",2026-12-10,,,,45,yes,');
     expect(lines[1]).toContain(',Essay,writing,,"line one\nline two"');
     expect(lines[2]).toContain(',Plan the week,2026-12-11,09:00,10:00,60,0,no,');
+  });
+
+  it('writes comments as a spreadsheet', () => {
+    const lines = commentsCsv(state).split('\r\n');
+    expect(lines[0]).toBe('﻿task_id,task,date,written_at,comment');
+    expect(lines[1]).toMatch(/,"Draft, then ""edit""",2026-12-10,2026-12-10T15:30:00.000Z,Cut the second half$/);
+    expect(lines).toHaveLength(3);
   });
 });
