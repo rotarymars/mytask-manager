@@ -2,6 +2,7 @@ import type { AppState, DateKey, ModeSpan, Task } from '../types';
 import { addDays, byDeadline } from './dates';
 import { spansOn } from './modes';
 import { tasksForDay } from './routines';
+import { plannedLength } from './stats';
 
 export interface Slot {
   date: DateKey;
@@ -100,4 +101,19 @@ export function fitTasks(
     busy.push([fit[0], fit[0] + len]);
   }
   return { placed, left };
+}
+
+export function planDay(state: AppState, date: DateKey, today: DateKey, minute: number) {
+  const isToday = date === today;
+  const pool = [
+    ...tasksForDay(state, date, today).filter(
+      (t) => !t.done && (t.start === null || (isToday && t.end !== null && t.end <= minute)),
+    ),
+    ...(isToday ? state.tasks.filter((t) => !t.done && t.date !== null && t.date < today) : []),
+  ].filter((t) => t.id !== state.timer?.taskId);
+  const ready = pool.filter((t) => t.modeIds.length > 0);
+  const { placed, left } = fitTasks(state, ready, date, isToday ? roundUp(minute) : 0, today, (t) =>
+    plannedLength(t, state.tasks),
+  );
+  return { placed, left, unmoded: pool.length - ready.length };
 }

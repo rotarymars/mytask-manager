@@ -2,14 +2,26 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { DateKey, Task } from '../types';
 import { useAppState } from '../store';
 import { moveTasks } from '../actions';
-import { addDays, byDeadline, dayBounds, formatDate, formatDuration, formatTracked, formatWeekday } from '../lib/dates';
+import {
+  addDays,
+  byDeadline,
+  dayBounds,
+  formatClock,
+  formatDate,
+  formatDuration,
+  formatTracked,
+  formatWeekday,
+} from '../lib/dates';
 import { plannedMinutes, trackedBetween } from '../lib/stats';
 import { tasksForDay } from '../lib/routines';
+import { currentMode } from '../lib/modes';
+import { modeStyle } from '../lib/colors';
 import { useToday } from '../hooks/useToday';
 import { useNow } from '../hooks/useNow';
 import { QuickAdd } from '../components/QuickAdd';
 import { TaskList } from '../components/TaskList';
 import { Timeline } from '../components/Timeline';
+import { PlanBar } from '../components/PlanBar';
 
 function byTime(a: Task, b: Task) {
   if (a.start !== null && b.start !== null) return a.start - b.start;
@@ -21,7 +33,8 @@ function byTime(a: Task, b: Task) {
 export function DayPage({ date }: { date: DateKey }) {
   const state = useAppState();
   const today = useToday();
-  const now = useNow(30_000, !!state.timer);
+  const hasModes = state.modes.length > 0;
+  const now = useNow(30_000, !!state.timer || (date === today && hasModes));
   const tasks = tasksForDay(state, date, today);
   const open = tasks.filter((t) => !t.done).sort(byTime);
   const done = tasks.filter((t) => t.done).sort((a, b) => (a.doneAt ?? 0) - (b.doneAt ?? 0));
@@ -44,6 +57,9 @@ export function DayPage({ date }: { date: DateKey }) {
   const [from, to] = dayBounds(date);
   const planned = open.reduce((sum, t) => sum + plannedMinutes(t), 0);
   const tracked = trackedBetween(state.tasks, from, to, state.timer, now);
+  const clock = new Date(now);
+  const current = date === today ? currentMode(state, date, clock.getHours() * 60 + clock.getMinutes()) : null;
+  const currentName = current && state.modes.find((m) => m.id === current.modeId);
   const relative =
     date === today
       ? 'Today'
@@ -89,6 +105,17 @@ export function DayPage({ date }: { date: DateKey }) {
             <dt>Tracked</dt>
             <dd>{formatTracked(tracked)}</dd>
           </div>
+          {current && currentName && (
+            <div className="now-mode" style={modeStyle(currentName.color)}>
+              <dt>Now</dt>
+              <dd>
+                {currentName.name}{' '}
+                <span className="now-until">
+                  until {current.until === 1440 ? 'midnight' : formatClock(current.until % 1440)}
+                </span>
+              </dd>
+            </div>
+          )}
         </dl>
       </header>
       <div className="day-columns">
@@ -147,6 +174,7 @@ export function DayPage({ date }: { date: DateKey }) {
           )}
         </div>
         <aside className="day-timeline" aria-label="Time blocks">
+          {hasModes && date >= today && <PlanBar key={`plan-${date}`} date={date} today={today} />}
           <Timeline key={date} days={[date]} tasks={tasks} />
         </aside>
       </div>

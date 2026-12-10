@@ -1,5 +1,5 @@
 import type { AppState, DateKey, ModeDay, ModeSpan, TimeMode } from '../types';
-import { parseKey } from './dates';
+import { addDays, parseKey } from './dates';
 
 type Painted = Pick<AppState, 'modeWeek' | 'modeDays'>;
 
@@ -41,6 +41,14 @@ export function spansOn(state: Painted, date: DateKey): ModeSpan[] {
 
 export function modeAt(spans: ModeSpan[], minute: number) {
   return spans.find((s) => s.start <= minute && minute < s.end);
+}
+
+export function currentMode(state: Painted, date: DateKey, minute: number) {
+  const span = modeAt(spansOn(state, date), minute);
+  if (!span) return null;
+  const next = spansOn(state, addDays(date, 1))[0];
+  const carries = span.end === 1440 && next?.start === 0 && next.modeId === span.modeId;
+  return { modeId: span.modeId, until: carries ? 1440 + next.end : span.end };
 }
 
 export function paintOverrides(

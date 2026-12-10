@@ -65,6 +65,19 @@ export function scheduleTask(id: string, date: string, start: number, end: numbe
   updateTask(id, { date, start, end });
 }
 
+export interface Place {
+  id: string;
+  date: DateKey | null;
+  start: number | null;
+  end: number | null;
+}
+
+export function placeTasks(places: Place[]) {
+  setState((s) =>
+    places.reduce((acc, p) => mapTask(acc, p.id, (t) => ({ ...t, date: p.date, start: p.start, end: p.end })), s),
+  );
+}
+
 export function moveTasks(ids: string[], date: string) {
   setState((s) => ids.reduce((acc, id) => mapTask(acc, id, (t) => ({ ...t, date })), s));
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AppState, ModeSpan, TimeMode } from '../types';
 import { emptyState } from './normalize';
-import { findMode, modeAt, paint, paintOverrides, spansOn, tidy } from './modes';
+import { currentMode, findMode, modeAt, paint, paintOverrides, spansOn, tidy } from './modes';
 
 const span = (start: number, end: number, modeId: string): ModeSpan => ({ start, end, modeId });
 
@@ -61,6 +61,16 @@ describe('modeAt', () => {
     expect(modeAt(spans, 419)?.modeId).toBe('s');
     expect(modeAt(spans, 420)?.modeId).toBe('t');
     expect(modeAt(spans, 480)).toBeUndefined();
+  });
+});
+
+describe('currentMode', () => {
+  it('says which mode it is and until when, carrying on past midnight', () => {
+    const friday = [{ id: '2026-12-11', spans: [span(0, 420, 's')], updatedAt: 1 }];
+    const state = painted([span(420, 480, 't'), span(1380, 1440, 's')], friday);
+    expect(currentMode(state, '2026-12-10', 450)).toEqual({ modeId: 't', until: 480 });
+    expect(currentMode(state, '2026-12-10', 1400)).toEqual({ modeId: 's', until: 1860 });
+    expect(currentMode(state, '2026-12-10', 600)).toBeNull();
   });
 });
 

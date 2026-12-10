@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { AppState, ModeSpan, Task } from '../types';
 import { makeTask } from '../test/factories';
 import { emptyState } from './normalize';
-import { findSlots, fitTasks, fittingTime, subtract } from './plan';
+import { findSlots, fitTasks, fittingTime, planDay, subtract } from './plan';
 
 const span = (start: number, end: number, modeId: string): ModeSpan => ({ start, end, modeId });
 
@@ -95,5 +95,33 @@ describe('fitTasks', () => {
     expect(fitTasks(state, [missed], thu, 500, thu, () => 60).placed).toEqual([
       { id: 'm', date: thu, start: 1020, end: 1080 },
     ]);
+  });
+});
+
+describe('planDay', () => {
+  it('fits tasks that have no time yet and leaves the rest alone', () => {
+    const fits = makeTask({ id: 'fits', date: thu, modeIds: ['f'], estimate: 60 });
+    const bare = makeTask({ id: 'bare', date: thu });
+    const fixed = makeTask({ id: 'fixed', date: thu, start: 1020, end: 1080, modeIds: ['f'] });
+    expect(planDay(stateWith(week, [fits, bare, fixed]), thu, '2026-12-09', 0)).toEqual({
+      placed: [{ id: 'fits', date: thu, start: 1080, end: 1140 }],
+      left: [],
+      unmoded: 1,
+    });
+  });
+
+  it('on today it also brings in overdue and missed tasks, after now', () => {
+    const late = makeTask({ id: 'late', date: '2026-12-08', modeIds: ['f'], estimate: 30 });
+    const missed = makeTask({ id: 'missed', date: thu, start: 420, end: 480, modeIds: ['t', 'f'] });
+    const running = makeTask({ id: 'run', date: thu, modeIds: ['f'] });
+    const state = { ...stateWith(week, [late, missed, running]), timer: { taskId: 'run', start: 0 } };
+    expect(planDay(state, thu, thu, 1003)).toEqual({
+      placed: [
+        { id: 'missed', date: thu, start: 1020, end: 1080 },
+        { id: 'late', date: thu, start: 1080, end: 1110 },
+      ],
+      left: [],
+      unmoded: 0,
+    });
   });
 });
