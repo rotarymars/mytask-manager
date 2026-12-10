@@ -16,6 +16,7 @@ import type {
 import { todayKey } from './dates';
 import { TAG_COLORS } from './colors';
 import { WEEK_IDS, emptyWeek, tidy } from './modes';
+import { fixParents } from './subtasks';
 
 type Obj = Record<string, unknown>;
 
@@ -127,6 +128,7 @@ function task(v: unknown): Task | null {
   return {
     id: v.id,
     title: str(v.title),
+    parentId: typeof v.parentId === 'string' ? v.parentId : null,
     notes: str(v.notes),
     tagIds: strings(v.tagIds),
     typeId: typeof v.typeId === 'string' ? v.typeId : null,
@@ -231,9 +233,11 @@ export function normalizeState(raw: unknown): AppState {
   const modeDays = uniqueIds(list(o.modeDays, modeDay).filter((d) => dateKey(d.id))).map(painted);
   const routines = uniqueIds(list(o.routines, routine)).map(known);
   const routineIds = new Set(routines.map((r) => r.id));
-  const tasks = uniqueIds(list(o.tasks, task))
-    .map(known)
-    .map((t) => (t.routineId && routineIds.has(t.routineId) ? t : { ...t, routineId: null, routineDate: null }));
+  const tasks = fixParents(
+    uniqueIds(list(o.tasks, task))
+      .map(known)
+      .map((t) => (t.routineId && routineIds.has(t.routineId) ? t : { ...t, routineId: null, routineDate: null })),
+  );
   const t = timer(o.timer);
   return {
     version: 1,

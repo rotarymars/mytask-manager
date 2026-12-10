@@ -49,7 +49,7 @@ describe('backups', () => {
   it('writes tasks as a spreadsheet', () => {
     const csv = tasksCsv(state);
     const lines = csv.split('\r\n');
-    expect(csv.startsWith('﻿id,title,')).toBe(true);
+    expect(csv.startsWith('﻿id,parent_id,title,')).toBe(true);
     expect(lines[1]).toContain(',"Draft, then ""edit""",2026-12-10,2026-12-12,,,,45,yes,');
     expect(lines[1]).toContain(',Essay,writing,On the train; Free,,"line one\nline two"');
     expect(lines[2]).toContain(',Plan the week,2026-12-11,,09:00,10:00,60,0,no,');

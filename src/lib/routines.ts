@@ -74,6 +74,7 @@ export function makeOccurrence(r: Routine, date: DateKey): Task {
   return {
     id: occurrenceId(r.id, date),
     title: r.title,
+    parentId: null,
     notes: r.notes,
     tagIds: [...r.tagIds],
     typeId: r.typeId,

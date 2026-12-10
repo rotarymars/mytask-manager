@@ -7,6 +7,7 @@ export function makeTask(fields: Partial<Task> = {}): Task {
   return {
     id: `t${n}`,
     title: `Task ${n}`,
+    parentId: null,
     notes: '',
     tagIds: [],
     typeId: null,

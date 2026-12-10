@@ -8,6 +8,25 @@ describe('normalizeState', () => {
     expect(normalizeState({ tasks: 'nope', tags: [1, 2] })).toEqual(emptyState());
   });
 
+  it('keeps sub-tasks under parents that exist', () => {
+    const state = normalizeState({
+      tasks: [
+        { id: 'p', title: 'Thesis' },
+        { id: 'c', title: 'Outline', parentId: 'p' },
+        { id: 'lost', title: 'Orphan', parentId: 'gone' },
+        { id: 'x', title: 'Loop one', parentId: 'y' },
+        { id: 'y', title: 'Loop two', parentId: 'x' },
+      ],
+    });
+    expect(state.tasks.map((t) => [t.id, t.parentId])).toEqual([
+      ['p', null],
+      ['c', 'p'],
+      ['lost', null],
+      ['x', null],
+      ['y', 'x'],
+    ]);
+  });
+
   it('cleans up tasks', () => {
     const state = normalizeState({
       tags: [{ id: 'a', name: 'work', color: 'red' }],

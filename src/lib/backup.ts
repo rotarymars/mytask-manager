@@ -30,6 +30,7 @@ export function tasksCsv(state: AppState) {
   const rows: Cell[][] = [
     [
       'id',
+      'parent_id',
       'title',
       'date',
       'deadline',
@@ -49,6 +50,7 @@ export function tasksCsv(state: AppState) {
   for (const t of state.tasks) {
     rows.push([
       t.id,
+      t.parentId,
       t.title,
       t.date,
       t.deadline,

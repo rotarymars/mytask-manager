@@ -124,6 +124,14 @@ describe('mergeStates', () => {
     expect(merged.tasks[0].modeIds).toEqual(['s']);
   });
 
+  it('lifts out a sub-task whose parent was deleted on the other side', () => {
+    const local = state({
+      tasks: [makeTask({ id: 'p', updatedAt: 1 }), makeTask({ id: 'c', parentId: 'p', updatedAt: 30 })],
+    });
+    const merged = mergeStates(local, state({ deleted: { p: 20 } }));
+    expect(merged.tasks.map((t) => [t.id, t.parentId])).toEqual([['c', null]]);
+  });
+
   it('combines skipped routine days', () => {
     const merged = mergeStates(
       state({ routines: [routine({ skips: ['2026-12-03'], updatedAt: 5 })] }),

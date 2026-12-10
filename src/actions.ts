@@ -2,10 +2,11 @@ import { getState, setState } from './store';
 import type { AppState, DateKey, ModeDay, Routine, Settings, Tag, Task, TaskType, TimeMode } from './types';
 import { uid } from './lib/id';
 import { nextColor } from './lib/colors';
-import { makeOccurrence, parseOccurrenceId } from './lib/routines';
+import { findTask, makeOccurrence, parseOccurrenceId } from './lib/routines';
 import { todayKey } from './lib/dates';
 import { findType } from './lib/taskTypes';
 import { paint, paintOverrides, sameSpans, tidy } from './lib/modes';
+import { descendants, followDate, setDone } from './lib/subtasks';
 
 const touch = <T extends { updatedAt: number }>(x: T): T => ({ ...x, updatedAt: Date.now() });
 
@@ -30,10 +31,10 @@ function mapTask(s: AppState, id: string, fn: (t: Task) => Task): AppState {
   return { ...next, tasks: next.tasks.map((t) => (t.id === id ? touch(fn(t)) : t)) };
 }
 
-export function addTask(fields: Partial<Task> & { title: string }) {
-  const now = Date.now();
-  const task: Task = {
+function blankTask(now: number): Omit<Task, 'title'> {
+  return {
     id: uid(),
+    parentId: null,
     notes: '',
     tagIds: [],
     typeId: null,
@@ -51,14 +52,43 @@ export function addTask(fields: Partial<Task> & { title: string }) {
     routineDate: null,
     createdAt: now,
     updatedAt: now,
-    ...fields,
   };
+}
+
+export function addTask(fields: Partial<Task> & { title: string }) {
+  const task: Task = { ...blankTask(Date.now()), ...fields };
   setState((s) => ({ ...s, tasks: [...s.tasks, task] }));
   return task.id;
 }
 
+export function addSubtask(parentId: string, fields: Partial<Task> & { title: string }) {
+  const task = blankTask(Date.now());
+  setState((s) => {
+    const next = materialize(s, parentId);
+    const parent = next.tasks.find((t) => t.id === parentId);
+    if (!parent) return s;
+    const child: Task = {
+      ...task,
+      parentId,
+      date: parent.date,
+      tagIds: [...parent.tagIds],
+      modeIds: [...parent.modeIds],
+      ...fields,
+    };
+    return { ...next, tasks: [...next.tasks, child] };
+  });
+  return task.id;
+}
+
+function patchTask(s: AppState, id: string, patch: Partial<Task>): AppState {
+  const next = mapTask(s, id, (t) => ({ ...t, ...patch }));
+  const before = findTask(s, id);
+  if (!before || patch.date === undefined || patch.date === before.date) return next;
+  return { ...next, tasks: followDate(next.tasks, id, before.date, patch.date, Date.now()) };
+}
+
 export function updateTask(id: string, patch: Partial<Task>) {
-  setState((s) => mapTask(s, id, (t) => ({ ...t, ...patch })));
+  setState((s) => patchTask(s, id, patch));
 }
 
 export function scheduleTask(id: string, date: string, start: number, end: number) {
@@ -73,38 +103,42 @@ export interface Place {
 }
 
 export function placeTasks(places: Place[]) {
-  setState((s) =>
-    places.reduce((acc, p) => mapTask(acc, p.id, (t) => ({ ...t, date: p.date, start: p.start, end: p.end })), s),
-  );
+  setState((s) => places.reduce((acc, { id, ...when }) => patchTask(acc, id, when), s));
 }
 
 export function moveTasks(ids: string[], date: string) {
-  setState((s) => ids.reduce((acc, id) => mapTask(acc, id, (t) => ({ ...t, date })), s));
+  setState((s) => ids.reduce((acc, id) => patchTask(acc, id, { date }), s));
 }
 
 export function toggleDone(id: string) {
   setState((s) => {
-    const next = s.timer?.taskId === id ? endTimer(s) : s;
-    return mapTask(next, id, (t) => ({ ...t, done: !t.done, doneAt: t.done ? null : Date.now() }));
+    let next = materialize(s, id);
+    const task = next.tasks.find((t) => t.id === id);
+    if (!task) return s;
+    const timerId = next.timer?.taskId;
+    const stops =
+      timerId === id || (!task.done && descendants(next.tasks, id).some((t) => t.id === timerId && !t.done));
+    if (stops) next = endTimer(next);
+    return { ...next, tasks: setDone(next.tasks, id, !task.done, Date.now()) };
   });
 }
 
 export function deleteTask(id: string) {
   setState((s) => {
-    const task = s.tasks.find((t) => t.id === id);
+    const gone = [...s.tasks.filter((t) => t.id === id), ...descendants(s.tasks, id)];
+    const ids = new Set([id, ...gone.map((t) => t.id)]);
+    const skips = gone.flatMap((t) => (t.routineId && t.routineDate ? [[t.routineId, t.routineDate]] : []));
     const occ = parseOccurrenceId(id);
-    const routineId = task ? task.routineId : occ?.routineId;
-    const routineDate = task ? task.routineDate : occ?.date;
+    if (occ && gone.length === 0) skips.push([occ.routineId, occ.date]);
     return {
       ...s,
-      tasks: s.tasks.filter((t) => t.id !== id),
-      routines: s.routines.map((r) =>
-        r.id === routineId && routineDate && !r.skips.includes(routineDate)
-          ? touch({ ...r, skips: [...r.skips, routineDate] })
-          : r,
-      ),
-      timer: s.timer?.taskId === id ? null : s.timer,
-      deleted: task ? tombstone(s, id) : s.deleted,
+      tasks: s.tasks.filter((t) => !ids.has(t.id)),
+      routines: s.routines.map((r) => {
+        const dates = skips.filter(([rid, d]) => rid === r.id && !r.skips.includes(d)).map(([, d]) => d);
+        return dates.length ? touch({ ...r, skips: [...r.skips, ...dates] }) : r;
+      }),
+      timer: s.timer && ids.has(s.timer.taskId) ? null : s.timer,
+      deleted: gone.length ? tombstone(s, ...gone.map((t) => t.id)) : s.deleted,
     };
   });
 }
