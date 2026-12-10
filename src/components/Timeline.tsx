@@ -5,7 +5,8 @@ import { dnd, newTask, openTask } from '../ui';
 import { scheduleTask, updateTask } from '../actions';
 import { formatClock, todayKey } from '../lib/dates';
 import { layoutBlocks } from '../lib/layout';
-import { tagStyle } from '../lib/colors';
+import { modeStyle, tagStyle } from '../lib/colors';
+import { spansOn } from '../lib/modes';
 import { useNow } from '../hooks/useNow';
 import { typicalMinutes } from '../lib/stats';
 import './timeline.css';
@@ -49,7 +50,9 @@ function plannedLength(task: Task, all: Task[]) {
 }
 
 export function Timeline({ days, tasks, header }: Props) {
-  const { tags, tasks: allTasks, settings } = useAppState();
+  const state = useAppState();
+  const { tags, tasks: allTasks, settings, modes } = state;
+  const modeById = new Map(modes.map((m) => [m.id, m]));
   const now = useNow(60_000);
   const scrollRef = useRef<HTMLDivElement>(null);
   const colsRef = useRef<HTMLDivElement>(null);
@@ -210,7 +213,15 @@ export function Timeline({ days, tasks, header }: Props) {
   const nowMinutes = nowDate.getHours() * 60 + nowDate.getMinutes();
 
   return (
-    <div className={'timeline' + (drag ? ' is-dragging' : '') + (days.length > 1 ? ' is-multi' : '')} ref={scrollRef}>
+    <div
+      className={
+        'timeline' +
+        (drag ? ' is-dragging' : '') +
+        (days.length > 1 ? ' is-multi' : '') +
+        (modes.length > 0 ? ' has-modes' : '')
+      }
+      ref={scrollRef}
+    >
       {header && (
         <div className="tl-head">
           <div className="tl-corner" />
@@ -244,6 +255,21 @@ export function Timeline({ days, tasks, header }: Props) {
         >
           {days.map((day, dayIndex) => (
             <div key={day} className={'tl-day' + (day === today ? ' is-today' : '')}>
+              {spansOn(state, day).map((s) => {
+                const mode = modeById.get(s.modeId);
+                const top = Math.max(s.start, first);
+                const bottom = Math.min(s.end, last);
+                if (!mode || bottom <= top) return null;
+                return (
+                  <div
+                    key={s.start}
+                    className="tl-mode"
+                    style={{ ...modeStyle(mode.color), top: pct(top), height: `${((bottom - top) / total) * 100}%` }}
+                  >
+                    {bottom - top >= 30 && <span>{mode.name}</span>}
+                  </div>
+                );
+              })}
               {layoutBlocks(blocksFor(dayIndex)).map(({ item, lane, lanes }) => {
                 const top = Math.max(item.start, first);
                 const bottom = Math.min(item.end, last);
@@ -262,8 +288,8 @@ export function Timeline({ days, tasks, header }: Props) {
                       ...tagStyle(blockColor(item, tags)),
                       top: pct(top),
                       height: `${((bottom - top) / total) * 100}%`,
-                      left: `${(lane / lanes) * 100}%`,
-                      width: `${100 / lanes}%`,
+                      left: `calc(var(--strip) + (100% - var(--strip)) * ${lane / lanes})`,
+                      width: `calc((100% - var(--strip)) / ${lanes})`,
                     }}
                     onClick={() => openTask(item.id)}
                   >

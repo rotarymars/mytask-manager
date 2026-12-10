@@ -1,9 +1,14 @@
 .timeline {
   --hour-h: 46px;
+  --strip: 0px;
   position: relative;
   overflow: auto;
   border-top: 1px solid var(--rule-strong);
   border-bottom: 1px solid var(--rule-strong);
+}
+
+.timeline.has-modes {
+  --strip: 5px;
 }
 
 .tl-head {
@@ -123,9 +128,34 @@
   cursor: ns-resize;
 }
 
-.tl-ghost {
+.tl-mode {
   position: absolute;
   left: 0;
+  right: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--mode) 85%, var(--ink)) 0 var(--strip),
+    color-mix(in srgb, var(--mode) 10%, transparent) var(--strip)
+  );
+  pointer-events: none;
+}
+
+.tl-mode span {
+  position: absolute;
+  top: 0.15rem;
+  right: 0.4rem;
+  max-width: calc(100% - 1rem);
+  overflow: hidden;
+  font-size: 0.68rem;
+  font-variation-settings: 'CASL' 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--pencil);
+}
+
+.tl-ghost {
+  position: absolute;
+  left: var(--strip);
   right: 0;
   z-index: 3;
   display: flex;
