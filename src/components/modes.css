@@ -27,8 +27,7 @@
   color: var(--ink);
 }
 
-.mg-day.is-today strong,
-.mg-day.is-today .mg-weekday {
+.mg-day.is-today .mg-mark {
   padding: 0 0.3rem;
   border-radius: 2px 7px 3px 6px;
   background: var(--hl-soft);

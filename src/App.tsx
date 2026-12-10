@@ -45,7 +45,7 @@ export default function App() {
       case 'routines':
         return <RoutinesPage />;
       case 'modes':
-        return <ModesPage />;
+        return <ModesPage date={isDateKey(param) ? param : null} />;
       case 'week':
         return <WeekPage date={day} />;
       case 'stats':

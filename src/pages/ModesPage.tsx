@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Eraser } from 'lucide-react';
-import type { ModeDay, TimeMode } from '../types';
+import { ChevronLeft, ChevronRight, Eraser } from 'lucide-react';
+import type { DateKey, ModeDay, TimeMode } from '../types';
 import { useAppState } from '../store';
-import { addMode, deleteMode, paintWeek, updateMode } from '../actions';
+import { addMode, deleteMode, paintDates, paintWeek, resetDates, updateMode } from '../actions';
 import { TAG_COLORS, modeStyle, tagStyle } from '../lib/colors';
-import { formatDuration, parseClock, parseKey } from '../lib/dates';
+import { addDays, formatDate, formatDuration, formatShort, parseClock, parseKey, startOfWeek } from '../lib/dates';
+import { spansOn } from '../lib/modes';
 import { WEEKDAYS } from '../lib/routines';
 import { useToday } from '../hooks/useToday';
 import { ModeGrid, type GridColumn } from '../components/ModeGrid';
@@ -127,7 +128,7 @@ function ModeForm({ brush, days, onPaint }: FormProps) {
   );
 }
 
-export function ModesPage() {
+export function ModesPage({ date }: { date: DateKey | null }) {
   const state = useAppState();
   const today = useToday();
   const { modes, settings } = state;
@@ -137,21 +138,65 @@ export function ModesPage() {
   const order = Array.from({ length: 7 }, (_, i) => (i + settings.weekStart) % 7);
   const weekday = parseKey(today).getDay();
 
-  const columns: GridColumn[] = order.map((w) => ({
-    key: String(w),
-    label: <span className="mg-weekday">{WEEKDAYS[w]}</span>,
-    spans: state.modeWeek[w].spans,
-    today: w === weekday,
-  }));
+  const week = startOfWeek(date ?? today, settings.weekStart);
+  const dates = date ? order.map((_, i) => addDays(week, i)) : null;
+
+  const columns: GridColumn[] = dates
+    ? dates.map((d) => {
+        const changed = state.modeDays.some((x) => x.id === d);
+        return {
+          key: d,
+          label: (
+            <>
+              <span>{WEEKDAYS[parseKey(d).getDay()]}</span>
+              <strong className="mg-mark">{parseKey(d).getDate()}</strong>
+            </>
+          ),
+          spans: spansOn(state, d),
+          today: d === today,
+          changed,
+          extra: changed && (
+            <span className="mg-changed">
+              Changed{' '}
+              <button
+                type="button"
+                className="link-btn"
+                onClick={() => resetDates([d])}
+                aria-label={`Go back to the usual week on ${formatDate(d)}`}
+              >
+                Reset
+              </button>
+            </span>
+          ),
+        };
+      })
+    : order.map((w) => ({
+        key: String(w),
+        label: <span className="mg-mark">{WEEKDAYS[w]}</span>,
+        spans: state.modeWeek[w].spans,
+        today: w === weekday,
+      }));
+  const dayLabels = dates
+    ? dates.map((d) => `${WEEKDAYS[parseKey(d).getDay()]} ${parseKey(d).getDate()}`)
+    : order.map((w) => WEEKDAYS[w]);
 
   function paintCols(cols: number[], start: number, end: number, nextDay = false) {
     const shift = nextDay ? 1 : 0;
-    paintWeek(
-      cols.map((i) => (order[i] + shift) % 7),
-      start,
-      end,
-      brush?.id ?? null,
-    );
+    const modeId = brush?.id ?? null;
+    if (dates)
+      paintDates(
+        cols.map((i) => addDays(dates[i], shift)),
+        start,
+        end,
+        modeId,
+      );
+    else
+      paintWeek(
+        cols.map((i) => (order[i] + shift) % 7),
+        start,
+        end,
+        modeId,
+      );
   }
 
   function create() {
@@ -237,8 +282,37 @@ export function ModesPage() {
         />
       )}
 
+      <div className="mode-view">
+        <nav className="view-switch" aria-label="What to paint">
+          <a href="#/modes" aria-current={date ? undefined : 'page'}>
+            Usual week
+          </a>
+          <a href={`#/modes/${week}`} aria-current={date ? 'page' : undefined}>
+            Specific dates
+          </a>
+        </nav>
+        {dates && (
+          <nav className="day-nav" aria-label="Change week">
+            <a className="icon-btn" href={`#/modes/${addDays(week, -7)}`} aria-label="Previous week">
+              <ChevronLeft size={18} />
+            </a>
+            <span className="mode-range">
+              {formatShort(dates[0])} – {formatShort(dates[6])}
+            </span>
+            <a className="icon-btn" href={`#/modes/${addDays(week, 7)}`} aria-label="Next week">
+              <ChevronRight size={18} />
+            </a>
+          </nav>
+        )}
+        <p className="muted">
+          {dates
+            ? 'Changes here only apply to these dates. Every other week stays as usual.'
+            : 'This repeats every week.'}
+        </p>
+      </div>
+
       <ModeGrid columns={columns} modes={modes} brush={brush} disabled={modes.length === 0} onPaint={paintCols} />
-      {modes.length > 0 && <ModeForm brush={brush} days={order.map((w) => WEEKDAYS[w])} onPaint={paintCols} />}
+      {modes.length > 0 && <ModeForm key={dates ? week : 'usual'} brush={brush} days={dayLabels} onPaint={paintCols} />}
     </div>
   );
 }

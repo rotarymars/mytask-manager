@@ -626,6 +626,51 @@ a.type-label:hover {
   color: var(--pencil);
 }
 
+.mode-view {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.mode-view .muted {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.mode-view .day-nav {
+  padding: 0;
+}
+
+.mode-range {
+  min-width: 8.5rem;
+  text-align: center;
+  font-weight: 600;
+}
+
+.view-switch {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 8px;
+}
+
+.view-switch a {
+  padding: 0.3rem 0.85rem;
+  border-radius: 6px;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.view-switch a[aria-current='page'] {
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+}
+
 .save-warning {
   max-width: 880px;
   margin: 0 0 1.25rem;
