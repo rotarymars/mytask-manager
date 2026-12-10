@@ -70,6 +70,47 @@ describe('normalizeState', () => {
     expect(state.tasks.map((t) => t.typeId)).toEqual(['p', null]);
   });
 
+  it('reads time modes and the week they are painted on', () => {
+    const state = normalizeState({
+      modes: [
+        { id: 's', name: 'Sleeping', color: '#82cfff', updatedAt: 2 },
+        { id: 'f', name: 'Free', color: 'blue' },
+      ],
+      modeWeek: [
+        {
+          id: '1',
+          spans: [
+            { start: 400, end: 600, modeId: 'f' },
+            { start: 0, end: 420, modeId: 's' },
+            { start: 600, end: 700, modeId: 'gone' },
+            { start: 900, end: 800, modeId: 'f' },
+          ],
+          updatedAt: 5,
+        },
+        { id: '9', spans: [] },
+      ],
+      modeDays: [
+        { id: '2026-12-24', spans: [{ start: 600, end: 1440, modeId: 'f' }] },
+        { id: 'someday', spans: [] },
+      ],
+      tasks: [{ id: '1', modeIds: ['f', 'gone', 'f'] }],
+      routines: [{ id: 'r', modeIds: ['s'] }],
+    });
+    expect(state.modes[1].color).toMatch(/^#[0-9a-f]{6}$/);
+    expect(state.modeWeek.map((d) => d.id)).toEqual(['0', '1', '2', '3', '4', '5', '6']);
+    expect(state.modeWeek[1]).toEqual({
+      id: '1',
+      spans: [
+        { start: 0, end: 420, modeId: 's' },
+        { start: 420, end: 600, modeId: 'f' },
+      ],
+      updatedAt: 5,
+    });
+    expect(state.modeDays.map((d) => d.id)).toEqual(['2026-12-24']);
+    expect(state.tasks[0].modeIds).toEqual(['f']);
+    expect(state.routines[0].modeIds).toEqual(['s']);
+  });
+
   it('reads comments in the order they were written', () => {
     const state = normalizeState({
       tasks: [

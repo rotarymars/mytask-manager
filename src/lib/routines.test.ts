@@ -11,6 +11,7 @@ function routine(repeat: Repeat, extra: Partial<Routine> = {}): Routine {
     notes: '',
     tagIds: [],
     typeId: null,
+    modeIds: [],
     repeat,
     startDate: '2026-12-01',
     start: null,

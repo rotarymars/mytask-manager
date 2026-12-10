@@ -10,6 +10,7 @@ export function makeTask(fields: Partial<Task> = {}): Task {
     notes: '',
     tagIds: [],
     typeId: null,
+    modeIds: [],
     date: null,
     start: null,
     end: null,

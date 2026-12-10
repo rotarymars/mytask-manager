@@ -13,6 +13,25 @@ export interface TaskType {
   updatedAt: number;
 }
 
+export interface TimeMode {
+  id: string;
+  name: string;
+  color: string;
+  updatedAt: number;
+}
+
+export interface ModeSpan {
+  start: number;
+  end: number;
+  modeId: string;
+}
+
+export interface ModeDay {
+  id: string;
+  spans: ModeSpan[];
+  updatedAt: number;
+}
+
 export interface Session {
   start: number;
   end: number;
@@ -30,6 +49,7 @@ export interface Task {
   notes: string;
   tagIds: string[];
   typeId: string | null;
+  modeIds: string[];
   date: DateKey | null;
   start: number | null;
   end: number | null;
@@ -56,6 +76,7 @@ export interface Routine {
   notes: string;
   tagIds: string[];
   typeId: string | null;
+  modeIds: string[];
   repeat: Repeat;
   startDate: DateKey;
   start: number | null;
@@ -87,6 +108,9 @@ export interface AppState {
   tasks: Task[];
   tags: Tag[];
   types: TaskType[];
+  modes: TimeMode[];
+  modeWeek: ModeDay[];
+  modeDays: ModeDay[];
   routines: Routine[];
   timer: Timer | null;
   deleted: Record<string, number>;

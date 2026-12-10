@@ -1,6 +1,21 @@
-import type { AppState, Comment, Repeat, Routine, Session, Settings, Tag, Task, TaskType, Timer } from '../types';
+import type {
+  AppState,
+  Comment,
+  ModeDay,
+  ModeSpan,
+  Repeat,
+  Routine,
+  Session,
+  Settings,
+  Tag,
+  Task,
+  TaskType,
+  TimeMode,
+  Timer,
+} from '../types';
 import { todayKey } from './dates';
 import { TAG_COLORS } from './colors';
+import { WEEK_IDS, emptyWeek, tidy } from './modes';
 
 type Obj = Record<string, unknown>;
 
@@ -38,6 +53,16 @@ function tag(v: unknown): Tag | null {
 function taskType(v: unknown): TaskType | null {
   if (!isObj(v) || typeof v.id !== 'string') return null;
   return { id: v.id, name: str(v.name) || 'type', updatedAt: num(v.updatedAt) ?? 0 };
+}
+
+function timeMode(v: unknown): TimeMode | null {
+  if (!isObj(v) || typeof v.id !== 'string') return null;
+  return {
+    id: v.id,
+    name: str(v.name) || 'mode',
+    color: typeof v.color === 'string' && /^#[0-9a-f]{6}$/i.test(v.color) ? v.color : TAG_COLORS[0],
+    updatedAt: num(v.updatedAt) ?? 0,
+  };
 }
 
 function stamps(v: Obj) {
@@ -84,6 +109,17 @@ function timeRange(v: Obj): [number | null, number | null] {
   return start === null || end === null || end <= start ? [null, null] : [start, end];
 }
 
+function modeSpan(v: unknown): ModeSpan | null {
+  if (!isObj(v) || typeof v.modeId !== 'string') return null;
+  const [start, end] = timeRange(v);
+  return start !== null && end !== null ? { start, end, modeId: v.modeId } : null;
+}
+
+function modeDay(v: unknown): ModeDay | null {
+  if (!isObj(v) || typeof v.id !== 'string') return null;
+  return { id: v.id, spans: list(v.spans, modeSpan), updatedAt: num(v.updatedAt) ?? 0 };
+}
+
 function task(v: unknown): Task | null {
   if (!isObj(v) || typeof v.id !== 'string') return null;
   const date = dateKey(v.date);
@@ -94,6 +130,7 @@ function task(v: unknown): Task | null {
     notes: str(v.notes),
     tagIds: strings(v.tagIds),
     typeId: typeof v.typeId === 'string' ? v.typeId : null,
+    modeIds: [...new Set(strings(v.modeIds))],
     date,
     start,
     end,
@@ -130,6 +167,7 @@ function routine(v: unknown): Routine | null {
     notes: str(v.notes),
     tagIds: strings(v.tagIds),
     typeId: typeof v.typeId === 'string' ? v.typeId : null,
+    modeIds: [...new Set(strings(v.modeIds))],
     repeat: repeat(v.repeat),
     startDate: dateKey(v.startDate) ?? todayKey(),
     start,
@@ -162,6 +200,9 @@ export function emptyState(): AppState {
     tasks: [],
     tags: [],
     types: [],
+    modes: [],
+    modeWeek: emptyWeek(),
+    modeDays: [],
     routines: [],
     timer: null,
     deleted: {},
@@ -173,13 +214,20 @@ export function normalizeState(raw: unknown): AppState {
   const o = isObj(raw) ? raw : {};
   const tags = uniqueIds(list(o.tags, tag));
   const types = uniqueIds(list(o.types, taskType));
+  const modes = uniqueIds(list(o.modes, timeMode));
   const tagIds = new Set(tags.map((t) => t.id));
   const typeIds = new Set(types.map((t) => t.id));
-  const known = <T extends { tagIds: string[]; typeId: string | null }>(x: T): T => ({
+  const modeIds = new Set(modes.map((m) => m.id));
+  const known = <T extends { tagIds: string[]; typeId: string | null; modeIds: string[] }>(x: T): T => ({
     ...x,
     tagIds: x.tagIds.filter((id) => tagIds.has(id)),
     typeId: x.typeId && typeIds.has(x.typeId) ? x.typeId : null,
+    modeIds: x.modeIds.filter((id) => modeIds.has(id)),
   });
+  const painted = (d: ModeDay): ModeDay => ({ ...d, spans: tidy(d.spans.filter((s) => modeIds.has(s.modeId))) });
+  const week = list(o.modeWeek, modeDay);
+  const modeWeek = WEEK_IDS.map((id) => painted(week.find((d) => d.id === id) ?? { id, spans: [], updatedAt: 0 }));
+  const modeDays = uniqueIds(list(o.modeDays, modeDay).filter((d) => dateKey(d.id))).map(painted);
   const routines = uniqueIds(list(o.routines, routine)).map(known);
   const routineIds = new Set(routines.map((r) => r.id));
   const tasks = uniqueIds(list(o.tasks, task))
@@ -191,6 +239,9 @@ export function normalizeState(raw: unknown): AppState {
     tasks,
     tags,
     types,
+    modes,
+    modeWeek,
+    modeDays,
     routines,
     timer: t && tasks.some((x) => x.id === t.taskId) ? t : null,
     deleted: tombstones(o.deleted),

@@ -12,6 +12,7 @@ const routine = (fields: Partial<Routine>): Routine => ({
   notes: '',
   tagIds: [],
   typeId: null,
+  modeIds: [],
   repeat: { type: 'daily', interval: 1 },
   startDate: '2026-12-01',
   start: null,
@@ -95,6 +96,32 @@ describe('mergeStates', () => {
     const merged = mergeStates(local, incoming);
     expect(merged.types).toEqual([{ id: 'p', name: 'Problem sets', updatedAt: 2 }]);
     expect(merged.tasks[0].typeId).toBeNull();
+  });
+
+  it('keeps the newer version of each painted day and drops deleted modes', () => {
+    const paint = (weekday: string, end: number, updatedAt: number) =>
+      emptyState().modeWeek.map((d) =>
+        d.id === weekday ? { ...d, spans: [{ start: 0, end, modeId: 's' }], updatedAt } : d,
+      );
+    const local = state({
+      modes: [
+        { id: 's', name: 'Sleeping', color: '#82cfff', updatedAt: 1 },
+        { id: 't', name: 'On the train', color: '#73e6d3', updatedAt: 1 },
+      ],
+      modeWeek: paint('1', 420, 10),
+      modeDays: [{ id: '2026-12-24', spans: [{ start: 0, end: 600, modeId: 't' }], updatedAt: 2 }],
+      tasks: [makeTask({ id: 'a', modeIds: ['s', 't'] })],
+    });
+    const incoming = state({
+      modes: [{ id: 's', name: 'Sleeping', color: '#82cfff', updatedAt: 1 }],
+      modeWeek: paint('1', 480, 20),
+      deleted: { t: 5 },
+    });
+    const merged = mergeStates(local, incoming);
+    expect(merged.modes.map((m) => m.id)).toEqual(['s']);
+    expect(merged.modeWeek[1].spans).toEqual([{ start: 0, end: 480, modeId: 's' }]);
+    expect(merged.modeDays).toEqual([{ id: '2026-12-24', spans: [], updatedAt: 2 }]);
+    expect(merged.tasks[0].modeIds).toEqual(['s']);
   });
 
   it('combines skipped routine days', () => {

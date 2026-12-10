@@ -47,6 +47,9 @@ export function mergeStates(local: AppState, incoming: AppState): AppState {
   }));
   const tags = mergeLists(local.tags, incoming.tags, deleted);
   const types = mergeLists(local.types, incoming.types, deleted);
+  const modes = mergeLists(local.modes, incoming.modes, deleted);
+  const modeWeek = mergeLists(local.modeWeek, incoming.modeWeek, deleted);
+  const modeDays = mergeLists(local.modeDays, incoming.modeDays, deleted);
 
-  return normalizeState({ ...local, tasks, routines, tags, types, deleted });
+  return normalizeState({ ...local, tasks, routines, tags, types, modes, modeWeek, modeDays, deleted });
 }
