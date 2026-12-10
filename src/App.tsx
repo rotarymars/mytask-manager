@@ -8,6 +8,7 @@ import { DayPage } from './pages/DayPage';
 import { InboxPage } from './pages/InboxPage';
 import { RoutinesPage } from './pages/RoutinesPage';
 import { WeekPage } from './pages/WeekPage';
+import { StatsPage } from './pages/StatsPage';
 
 export default function App() {
   const [page = 'today', param] = useRoute();
@@ -22,6 +23,8 @@ export default function App() {
         return <RoutinesPage />;
       case 'week':
         return <WeekPage date={day} />;
+      case 'stats':
+        return <StatsPage />;
       default:
         return <DayPage key={day} date={day} />;
     }

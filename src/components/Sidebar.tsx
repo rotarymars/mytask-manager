@@ -1,4 +1,4 @@
-import { CalendarCheck, CalendarRange, Inbox, Repeat } from 'lucide-react';
+import { ChartNoAxesColumn, CalendarCheck, CalendarRange, Inbox, Repeat } from 'lucide-react';
 import { useAppState } from '../store';
 
 const links = [
@@ -6,6 +6,7 @@ const links = [
   { page: 'week', label: 'Week', icon: CalendarRange },
   { page: 'inbox', label: 'Inbox', icon: Inbox },
   { page: 'routines', label: 'Routines', icon: Repeat },
+  { page: 'stats', label: 'Stats', icon: ChartNoAxesColumn },
 ];
 
 export function Sidebar({ page }: { page: string }) {

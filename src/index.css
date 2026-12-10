@@ -289,6 +289,111 @@ h3 {
   cursor: grab;
 }
 
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0;
+  margin: 0 0 2.25rem;
+  border-top: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.figures div {
+  padding: 0.85rem 1rem 0.9rem;
+  border-left: 1px solid var(--rule);
+}
+
+.figures div:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+.figures dt {
+  font-size: 0.85rem;
+  color: var(--pencil);
+}
+
+.figures dd {
+  margin: 0.15rem 0 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-variation-settings: 'CASL' 1;
+}
+
+.stats-section {
+  margin-bottom: 2.5rem;
+}
+
+.section-title {
+  margin-bottom: 0.6rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-table th,
+.stats-table td {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.stats-table thead th {
+  border-bottom-color: var(--rule-strong);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--pencil);
+}
+
+.stats-table tbody th {
+  text-align: left;
+  font-weight: 500;
+}
+
+.stats-table th:first-child,
+.stats-table td:first-child {
+  padding-left: 0;
+}
+
+.stats-table .bar-col {
+  width: 34%;
+  text-align: left;
+}
+
+.stats-table .avg {
+  display: inline-block;
+  min-width: 4.2rem;
+  font-weight: 650;
+}
+
+.stats-table .bar {
+  display: inline-block;
+  max-width: calc(100% - 4.6rem);
+  height: 0.7rem;
+  vertical-align: middle;
+  border-radius: 2px 6px 3px 6px;
+  background: color-mix(in srgb, var(--tag, var(--hl)) var(--hl-strength), transparent);
+}
+
+.muted {
+  color: var(--pencil);
+}
+
+.empty.plain {
+  padding-left: 0;
+  border-bottom: 0;
+}
+
 .link-btn {
   padding: 0;
   border: 0;
@@ -870,6 +975,7 @@ h3 {
 
 .segmented button {
   padding: 0.3rem 0.85rem;
+  white-space: nowrap;
   border: 0;
   border-radius: 6px;
   background: none;
