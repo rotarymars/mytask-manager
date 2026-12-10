@@ -4,7 +4,7 @@ import type { ModeDay, TimeMode } from '../types';
 import { useAppState } from '../store';
 import { addMode, deleteMode, paintWeek, updateMode } from '../actions';
 import { TAG_COLORS, modeStyle, tagStyle } from '../lib/colors';
-import { formatDuration, parseKey } from '../lib/dates';
+import { formatDuration, parseClock, parseKey } from '../lib/dates';
 import { WEEKDAYS } from '../lib/routines';
 import { useToday } from '../hooks/useToday';
 import { ModeGrid, type GridColumn } from '../components/ModeGrid';
@@ -74,6 +74,59 @@ function ModeSettings({ mode, week, onDelete }: { mode: TimeMode; week: ModeDay[
   );
 }
 
+interface FormProps {
+  brush: TimeMode | null;
+  days: string[];
+  onPaint: (cols: number[], start: number, end: number, nextDay?: boolean) => void;
+}
+
+function ModeForm({ brush, days, onPaint }: FormProps) {
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [picked, setPicked] = useState(() => days.map((_, i) => i));
+  const start = parseClock(from);
+  const end = parseClock(to);
+  const ready = start !== null && end !== null && picked.length > 0;
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!ready) return;
+    if (end > start) return onPaint(picked, start, end);
+    onPaint(picked, start, 24 * 60);
+    if (end > 0) onPaint(picked, 0, end, true);
+  }
+
+  return (
+    <form className="mode-form" onSubmit={submit}>
+      <span className="mode-form-lead">Or type the times:</span>
+      <label>
+        From
+        <input type="time" step={300} value={from} onChange={(e) => setFrom(e.target.value)} />
+      </label>
+      <label>
+        to
+        <input type="time" step={300} value={to} onChange={(e) => setTo(e.target.value)} />
+      </label>
+      <div className="weekdays" role="group" aria-label="Days">
+        {days.map((label, i) => (
+          <button
+            key={label}
+            type="button"
+            aria-pressed={picked.includes(i)}
+            onClick={() => setPicked((p) => (p.includes(i) ? p.filter((x) => x !== i) : [...p, i]))}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <button type="submit" className="btn" disabled={!ready}>
+        {brush ? `Paint ${brush.name}` : 'Erase'}
+      </button>
+      {ready && end <= start && <p className="hint">The part after midnight goes on the next day.</p>}
+    </form>
+  );
+}
+
 export function ModesPage() {
   const state = useAppState();
   const today = useToday();
@@ -90,6 +143,16 @@ export function ModesPage() {
     spans: state.modeWeek[w].spans,
     today: w === weekday,
   }));
+
+  function paintCols(cols: number[], start: number, end: number, nextDay = false) {
+    const shift = nextDay ? 1 : 0;
+    paintWeek(
+      cols.map((i) => (order[i] + shift) % 7),
+      start,
+      end,
+      brush?.id ?? null,
+    );
+  }
 
   function create() {
     const n = name.trim();
@@ -174,20 +237,8 @@ export function ModesPage() {
         />
       )}
 
-      <ModeGrid
-        columns={columns}
-        modes={modes}
-        brush={brush}
-        disabled={modes.length === 0}
-        onPaint={(cols, start, end) =>
-          paintWeek(
-            cols.map((i) => order[i]),
-            start,
-            end,
-            brush?.id ?? null,
-          )
-        }
-      />
+      <ModeGrid columns={columns} modes={modes} brush={brush} disabled={modes.length === 0} onPaint={paintCols} />
+      {modes.length > 0 && <ModeForm brush={brush} days={order.map((w) => WEEKDAYS[w])} onPaint={paintCols} />}
     </div>
   );
 }
