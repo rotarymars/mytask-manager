@@ -25,6 +25,7 @@ function csv(rows: Cell[][]) {
 export function tasksCsv(state: AppState) {
   const tagNames = new Map(state.tags.map((t) => [t.id, t.name]));
   const typeNames = new Map(state.types.map((t) => [t.id, t.name]));
+  const modeNames = new Map(state.modes.map((m) => [m.id, m.name]));
   const routineNames = new Map(state.routines.map((r) => [r.id, r.title]));
   const rows: Cell[][] = [
     [
@@ -40,6 +41,7 @@ export function tasksCsv(state: AppState) {
       'done_at',
       'type',
       'tags',
+      'modes',
       'routine',
       'notes',
     ],
@@ -58,6 +60,7 @@ export function tasksCsv(state: AppState) {
       iso(t.doneAt),
       t.typeId ? typeNames.get(t.typeId) : '',
       t.tagIds.map((id) => tagNames.get(id)).join(' '),
+      t.modeIds.map((id) => modeNames.get(id)).join('; '),
       t.routineId ? routineNames.get(t.routineId) : '',
       t.notes,
     ]);

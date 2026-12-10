@@ -9,11 +9,16 @@ const state: AppState = normalizeState({
   ...emptyState(),
   tags: [{ id: 'w', name: 'writing', color: '#ffe45e', updatedAt: 3 }],
   types: [{ id: 'e', name: 'Essay', updatedAt: 3 }],
+  modes: [
+    { id: 't', name: 'On the train', color: '#82cfff', updatedAt: 3 },
+    { id: 'f', name: 'Free', color: '#9be36d', updatedAt: 3 },
+  ],
   tasks: [
     finished(45, {
       title: 'Draft, then "edit"',
       tagIds: ['w'],
       typeId: 'e',
+      modeIds: ['t', 'f'],
       notes: 'line one\nline two',
       date: '2026-12-10',
       deadline: '2026-12-12',
@@ -46,7 +51,7 @@ describe('backups', () => {
     const lines = csv.split('\r\n');
     expect(csv.startsWith('﻿id,title,')).toBe(true);
     expect(lines[1]).toContain(',"Draft, then ""edit""",2026-12-10,2026-12-12,,,,45,yes,');
-    expect(lines[1]).toContain(',Essay,writing,,"line one\nline two"');
+    expect(lines[1]).toContain(',Essay,writing,On the train; Free,,"line one\nline two"');
     expect(lines[2]).toContain(',Plan the week,2026-12-11,,09:00,10:00,60,0,no,');
   });
 
