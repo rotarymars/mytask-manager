@@ -1,13 +1,7 @@
 import type { AppState, DateKey, Repeat, Routine, Task } from '../types';
-import { addDays, parseKey } from './dates';
+import { addDays, daysBetween, parseKey } from './dates';
 
 export const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-function daysBetween(a: DateKey, b: DateKey) {
-  const [ay, am, ad] = a.split('-').map(Number);
-  const [by, bm, bd] = b.split('-').map(Number);
-  return Math.round((Date.UTC(by, bm - 1, bd) - Date.UTC(ay, am - 1, ad)) / 86_400_000);
-}
 
 export function occursOn(r: Pick<Routine, 'repeat' | 'startDate'>, date: DateKey): boolean {
   if (date < r.startDate) return false;
