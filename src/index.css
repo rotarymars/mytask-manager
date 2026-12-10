@@ -88,6 +88,7 @@ h3 {
   height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
   padding: 1.5rem 0.9rem;
   background: var(--paper-2);
   border-right: 1px solid var(--rule);
@@ -1353,22 +1354,35 @@ a.tag {
     padding: 0.35rem 0.5rem calc(0.35rem + env(safe-area-inset-bottom));
     border-right: 0;
     border-top: 1px solid var(--rule);
+    flex-direction: row;
+    overflow: visible;
   }
 
-  .brand {
+  .brand,
+  .side-tags {
     display: none;
   }
 
   .nav {
     display: flex;
-    justify-content: space-around;
+    flex: 5;
   }
 
-  .nav a {
+  .nav li {
+    flex: 1;
+  }
+
+  .nav a,
+  .side-data {
     flex-direction: column;
     gap: 0.15rem;
-    padding: 0.35rem 0.5rem;
+    padding: 0.35rem 0.25rem;
     font-size: 0.75rem;
+  }
+
+  .side-data {
+    flex: 1;
+    margin: 0;
   }
 
   .nav .count {
