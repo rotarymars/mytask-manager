@@ -832,7 +832,7 @@ a.tag {
   display: none;
 }
 
-.tag-new {
+.chip-new {
   background: none;
   outline: 1px dashed var(--rule-strong);
   outline-offset: -1px;

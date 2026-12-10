@@ -57,7 +57,7 @@ export function QuickAdd({ date = null, placeholder = 'Add a task' }: Props) {
                   {tag.name}
                 </span>
               ) : (
-                <span key={name} className="tag tag-new" title="New tag">
+                <span key={name} className="tag chip-new" title="New tag">
                   +{name}
                 </span>
               );
