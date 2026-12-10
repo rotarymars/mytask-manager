@@ -563,6 +563,36 @@ a.type-label:hover {
   background: color-mix(in srgb, var(--mode) 85%, transparent);
 }
 
+.mode-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.mode-settings .hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.mode-settings .btn-danger {
+  margin-left: auto;
+}
+
+.mode-name {
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.05rem 0.45rem;
+  border: 0;
+  border-radius: 2px 9px 3px 8px;
+  background: color-mix(in srgb, var(--mode) var(--hl-strength), transparent);
+  font-size: 1.15rem;
+  font-weight: 650;
+  font-variation-settings: 'CASL' 1;
+  outline-offset: 3px;
+}
+
 .save-warning {
   max-width: 880px;
   margin: 0 0 1.25rem;

@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Eraser } from 'lucide-react';
+import type { ModeDay, TimeMode } from '../types';
 import { useAppState } from '../store';
-import { addMode, paintWeek } from '../actions';
-import { modeStyle } from '../lib/colors';
-import { parseKey } from '../lib/dates';
+import { addMode, deleteMode, paintWeek, updateMode } from '../actions';
+import { TAG_COLORS, modeStyle, tagStyle } from '../lib/colors';
+import { formatDuration, parseKey } from '../lib/dates';
 import { WEEKDAYS } from '../lib/routines';
 import { useToday } from '../hooks/useToday';
 import { ModeGrid, type GridColumn } from '../components/ModeGrid';
@@ -14,6 +15,64 @@ const STARTERS = [
   ['Free', '#9be36d'],
   ['Busy at a desk', '#ffb65c'],
 ] as const;
+
+function weeklyMinutes(week: ModeDay[], modeId: string) {
+  return week.reduce((sum, d) => sum + d.spans.reduce((a, s) => a + (s.modeId === modeId ? s.end - s.start : 0), 0), 0);
+}
+
+function ModeSettings({ mode, week, onDelete }: { mode: TimeMode; week: ModeDay[]; onDelete: () => void }) {
+  const [name, setName] = useState(mode.name);
+  const [confirm, setConfirm] = useState(false);
+  const minutes = weeklyMinutes(week, mode.id);
+
+  function rename() {
+    const n = name.trim();
+    if (n && n !== mode.name) updateMode(mode.id, { name: n });
+    else setName(mode.name);
+  }
+
+  return (
+    <div className="mode-settings" style={modeStyle(mode.color)}>
+      <input
+        className="mode-name"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        onBlur={rename}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') e.currentTarget.blur();
+        }}
+        aria-label="Mode name"
+        size={Math.max(name.length, 4)}
+      />
+      <div className="swatches" role="radiogroup" aria-label="Color">
+        {TAG_COLORS.map((c) => (
+          <button
+            key={c}
+            type="button"
+            role="radio"
+            aria-checked={mode.color === c}
+            aria-label={c}
+            style={tagStyle(c)}
+            onClick={() => updateMode(mode.id, { color: c })}
+          />
+        ))}
+      </div>
+      <span className="muted">{minutes ? `${formatDuration(minutes)} a week` : 'Not painted yet'}</span>
+      <button
+        type="button"
+        className="btn btn-danger"
+        onClick={() => {
+          if (!confirm) return setConfirm(true);
+          deleteMode(mode.id);
+          onDelete();
+        }}
+      >
+        {confirm ? 'Click again to delete' : 'Delete mode'}
+      </button>
+      {confirm && <p className="hint">Its time is cleared from your week, and tasks stop using it.</p>}
+    </div>
+  );
+}
 
 export function ModesPage() {
   const state = useAppState();
@@ -105,6 +164,15 @@ export function ModesPage() {
           aria-label="New mode"
         />
       </div>
+
+      {brush && (
+        <ModeSettings
+          key={brush.id}
+          mode={brush}
+          week={state.modeWeek}
+          onDelete={() => setBrushId(modes.find((m) => m.id !== brush.id)?.id ?? null)}
+        />
+      )}
 
       <ModeGrid
         columns={columns}
