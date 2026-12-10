@@ -1096,6 +1096,7 @@ a.tag {
   align-items: center;
   gap: 0.4rem;
   padding: 0.45rem 0.9rem;
+  white-space: nowrap;
   border: 1px solid var(--rule-strong);
   border-radius: 6px;
   background: var(--paper);
@@ -1577,6 +1578,40 @@ a.tag {
 
   .main {
     padding: 1.5rem 1rem 6rem;
+  }
+
+  .app:has(.timer-bar) .main {
+    padding-bottom: 10rem;
+  }
+
+  .with-action {
+    flex-wrap: wrap;
+  }
+
+  .figures {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .figures div:nth-child(odd) {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .figures div:nth-child(n + 3) {
+    border-top: 1px solid var(--rule);
+  }
+
+  .history .bar-col {
+    width: auto;
+  }
+
+  .history .bar-track {
+    display: none;
+  }
+
+  .segmented {
+    max-width: 100%;
+    overflow-x: auto;
   }
 
   .day-columns {
