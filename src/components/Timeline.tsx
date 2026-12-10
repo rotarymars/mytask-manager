@@ -8,7 +8,7 @@ import { layoutBlocks } from '../lib/layout';
 import { modeStyle, tagStyle } from '../lib/colors';
 import { spansOn } from '../lib/modes';
 import { useNow } from '../hooks/useNow';
-import { typicalMinutes } from '../lib/stats';
+import { plannedLength } from '../lib/stats';
 import './timeline.css';
 
 interface Props {
@@ -40,13 +40,6 @@ const snap = (m: number) => Math.round(m / SNAP) * SNAP;
 function blockColor(task: Task, tags: Tag[]) {
   const tag = tags.find((t) => task.tagIds.includes(t.id));
   return tag ? tag.color : NEUTRAL;
-}
-
-function plannedLength(task: Task, all: Task[]) {
-  if (task.start !== null && task.end !== null) return task.end - task.start;
-  if (task.estimate) return task.estimate;
-  const typical = typicalMinutes(all, task);
-  return typical ? Math.max(SNAP, snap(typical.avg)) : 30;
 }
 
 export function Timeline({ days, tasks, header }: Props) {

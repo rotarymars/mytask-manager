@@ -26,6 +26,13 @@ export function trackedByGroup<K>(tasks: Task[], keys: (task: Task) => K[], from
   return totals;
 }
 
+export function plannedLength(task: Task, tasks: Task[]) {
+  if (task.start !== null && task.end !== null) return task.end - task.start;
+  if (task.estimate) return task.estimate;
+  const typical = typicalMinutes(tasks, task);
+  return typical ? Math.max(15, Math.round(typical.avg / 15) * 15) : 30;
+}
+
 export function plannedMinutes(task: Task) {
   if (task.start !== null && task.end !== null) return task.end - task.start;
   return task.estimate ?? 0;
