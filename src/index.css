@@ -1633,6 +1633,25 @@ a.type-label:hover {
   color: var(--pencil);
 }
 
+.comment-count {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.78rem;
+  color: var(--pencil);
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .routine-link {
   margin: -0.3rem 0 0;
 }

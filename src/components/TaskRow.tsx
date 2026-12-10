@@ -1,4 +1,4 @@
-import { Pause, Play, Repeat } from 'lucide-react';
+import { MessageSquare, Pause, Play, Repeat } from 'lucide-react';
 import type { Task } from '../types';
 import { startTimer, stopTimer, toggleDone } from '../actions';
 import { askDuration, dnd, openTask } from '../ui';
@@ -51,6 +51,15 @@ export function TaskRow({ task, showDate }: { task: Task; showDate?: boolean }) 
           <span className="title-line">
             <span className="title-text">{task.title}</span>
             {task.routineId && <Repeat className="routine-icon" size={13} aria-label="Routine" />}
+            {task.comments.length > 0 && (
+              <span className="comment-count" title="Comments">
+                <MessageSquare size={12} aria-hidden />
+                <span aria-hidden>{task.comments.length}</span>
+                <span className="sr-only">
+                  , {task.comments.length} {task.comments.length === 1 ? 'comment' : 'comments'}
+                </span>
+              </span>
+            )}
           </span>
           {(task.notes || (showDate && task.date)) && (
             <span className="task-notes">
