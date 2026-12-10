@@ -17,6 +17,7 @@ export function makeTask(fields: Partial<Task> = {}): Task {
     done: false,
     doneAt: null,
     sessions: [],
+    comments: [],
     routineId: null,
     routineDate: null,
     createdAt: 0,

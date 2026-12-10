@@ -70,6 +70,27 @@ describe('normalizeState', () => {
     expect(state.tasks.map((t) => t.typeId)).toEqual(['p', null]);
   });
 
+  it('reads comments in the order they were written', () => {
+    const state = normalizeState({
+      tasks: [
+        {
+          id: '1',
+          comments: [
+            { id: 'b', text: 'Second', at: 20 },
+            { id: 'a', text: ' First ', at: 10 },
+            { id: 'c', text: '   ', at: 30 },
+            { id: 'd', text: 'No time' },
+            { id: 'a', text: 'Again', at: 40 },
+          ],
+        },
+      ],
+    });
+    expect(state.tasks[0].comments).toEqual([
+      { id: 'a', text: 'First', at: 10 },
+      { id: 'b', text: 'Second', at: 20 },
+    ]);
+  });
+
   it('keeps only the first item with a given id', () => {
     const state = normalizeState({
       tasks: [

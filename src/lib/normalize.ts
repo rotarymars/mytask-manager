@@ -1,4 +1,4 @@
-import type { AppState, Repeat, Routine, Session, Settings, Tag, Task, TaskType, Timer } from '../types';
+import type { AppState, Comment, Repeat, Routine, Session, Settings, Tag, Task, TaskType, Timer } from '../types';
 import { todayKey } from './dates';
 import { TAG_COLORS } from './colors';
 
@@ -60,6 +60,13 @@ function session(v: unknown): Session | null {
   return start !== null && end !== null && end > start ? { start, end } : null;
 }
 
+function comment(v: unknown): Comment | null {
+  if (!isObj(v) || typeof v.id !== 'string') return null;
+  const text = str(v.text).trim();
+  const at = num(v.at);
+  return text && at !== null ? { id: v.id, text, at } : null;
+}
+
 function timer(v: unknown): Timer | null {
   if (!isObj(v) || typeof v.taskId !== 'string') return null;
   const start = num(v.start);
@@ -94,6 +101,7 @@ function task(v: unknown): Task | null {
     done: v.done === true,
     doneAt: num(v.doneAt),
     sessions: list(v.sessions, session),
+    comments: uniqueIds(list(v.comments, comment)).sort((a, b) => a.at - b.at),
     routineId: typeof v.routineId === 'string' ? v.routineId : null,
     routineDate: dateKey(v.routineDate),
     ...stamps(v),

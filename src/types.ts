@@ -18,6 +18,12 @@ export interface Session {
   end: number;
 }
 
+export interface Comment {
+  id: string;
+  text: string;
+  at: number;
+}
+
 export interface Task {
   id: string;
   title: string;
@@ -31,6 +37,7 @@ export interface Task {
   done: boolean;
   doneAt: number | null;
   sessions: Session[];
+  comments: Comment[];
   routineId: string | null;
   routineDate: DateKey | null;
   createdAt: number;

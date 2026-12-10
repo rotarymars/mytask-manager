@@ -1,4 +1,4 @@
-import type { AppState, Session } from '../types';
+import type { AppState, Comment, Session } from '../types';
 import { normalizeState } from './normalize';
 
 type Entity = { id: string; updatedAt: number };
@@ -25,6 +25,13 @@ function mergeSessions(a: Session[], b: Session[]) {
   return [...a, ...b.filter((s) => !seen.has(`${s.start}-${s.end}`))].sort((x, y) => x.start - y.start);
 }
 
+function mergeComments(a: Comment[], b: Comment[], deleted: Record<string, number>) {
+  const seen = new Set(a.map((c) => c.id));
+  return [...a, ...b.filter((c) => !seen.has(c.id))]
+    .filter((c) => !(deleted[c.id] >= c.at))
+    .sort((x, y) => x.at - y.at);
+}
+
 export function mergeStates(local: AppState, incoming: AppState): AppState {
   const deleted = { ...local.deleted };
   for (const [id, at] of Object.entries(incoming.deleted)) deleted[id] = Math.max(deleted[id] ?? 0, at);
@@ -32,6 +39,7 @@ export function mergeStates(local: AppState, incoming: AppState): AppState {
   const tasks = mergeLists(local.tasks, incoming.tasks, deleted, (a, b) => ({
     ...newer(a, b),
     sessions: mergeSessions(a.sessions, b.sessions),
+    comments: mergeComments(a.comments, b.comments, deleted),
   }));
   const routines = mergeLists(local.routines, incoming.routines, deleted, (a, b) => ({
     ...newer(a, b),

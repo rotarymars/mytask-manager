@@ -50,6 +50,21 @@ describe('mergeStates', () => {
     expect(mergeStates(state({ tasks: [incoming] }), state({ tasks: [local] })).tasks[0].title).toBe('New');
   });
 
+  it('keeps comments from both sides unless one was deleted', () => {
+    const local = makeTask({ id: 'a', updatedAt: 30, comments: [{ id: 'c1', text: 'Started', at: 10 }] });
+    const incoming = makeTask({
+      id: 'a',
+      updatedAt: 20,
+      comments: [
+        { id: 'c1', text: 'Started', at: 10 },
+        { id: 'c2', text: 'Stuck on 3', at: 15 },
+        { id: 'c3', text: 'Typo', at: 16 },
+      ],
+    });
+    const merged = mergeStates(state({ tasks: [local], deleted: { c3: 25 } }), state({ tasks: [incoming] }));
+    expect(merged.tasks[0].comments.map((c) => c.id)).toEqual(['c1', 'c2']);
+  });
+
   it('respects deletions unless the item changed afterwards', () => {
     const local = state({ tasks: [makeTask({ id: 'a', updatedAt: 10 }), makeTask({ id: 'b', updatedAt: 50 })] });
     const incoming = state({ deleted: { a: 20, b: 30 } });

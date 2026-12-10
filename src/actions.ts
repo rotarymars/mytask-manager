@@ -43,6 +43,7 @@ export function addTask(fields: Partial<Task> & { title: string }) {
     done: false,
     doneAt: null,
     sessions: [],
+    comments: [],
     routineId: null,
     routineDate: null,
     createdAt: now,
@@ -116,6 +117,18 @@ export function startTimer(id: string) {
 
 export function stopTimer() {
   setState(endTimer);
+}
+
+export function addComment(taskId: string, text: string) {
+  const comment = { id: uid(), text, at: Date.now() };
+  setState((s) => mapTask(s, taskId, (t) => ({ ...t, comments: [...t.comments, comment] })));
+}
+
+export function deleteComment(taskId: string, commentId: string) {
+  setState((s) => ({
+    ...mapTask(s, taskId, (t) => ({ ...t, comments: t.comments.filter((c) => c.id !== commentId) })),
+    deleted: tombstone(s, commentId),
+  }));
 }
 
 export function addTag(name: string) {
