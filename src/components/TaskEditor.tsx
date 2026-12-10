@@ -4,7 +4,7 @@ import type { Session, Task } from '../types';
 import { useAppState } from '../store';
 import { closeEditor, openRoutine, type EditTarget } from '../ui';
 import { findTask } from '../lib/routines';
-import { addTask, deleteTask, updateTask } from '../actions';
+import { addComment, addTask, deleteTask, updateTask } from '../actions';
 import {
   formatClock,
   formatClockTime,
@@ -19,6 +19,7 @@ import { typicalMinutes } from '../lib/stats';
 import { Modal } from './Modal';
 import { TagPicker } from './TagPicker';
 import { TypePicker } from './TypePicker';
+import { TaskComments } from './TaskComments';
 
 interface Draft {
   title: string;
@@ -53,6 +54,7 @@ export function TaskEditor({ target }: { target: EditTarget }) {
   const [draft, setDraft] = useState(() => toDraft(existing ?? ('defaults' in target ? target.defaults : {})));
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [extra, setExtra] = useState('');
+  const [comment, setComment] = useState('');
   const running = !!existing && state.timer?.taskId === existing.id;
   const now = useNow(1000, running);
 
@@ -92,6 +94,13 @@ export function TaskEditor({ target }: { target: EditTarget }) {
     setExtra('');
   }
 
+  function postComment() {
+    const text = comment.trim();
+    if (!text || !existing) return;
+    addComment(existing.id, text);
+    setComment('');
+  }
+
   function save(e?: React.FormEvent) {
     e?.preventDefault();
     const title = draft.title.trim();
@@ -107,8 +116,12 @@ export function TaskEditor({ target }: { target: EditTarget }) {
       estimate: estimate || null,
       sessions: draft.sessions,
     };
-    if (existing) updateTask(existing.id, fields);
-    else addTask(fields);
+    if (existing) {
+      updateTask(existing.id, fields);
+      postComment();
+    } else {
+      addTask(fields);
+    }
     closeEditor();
   }
 
@@ -272,6 +285,7 @@ export function TaskEditor({ target }: { target: EditTarget }) {
             </button>
           </div>
         </section>
+        {existing && <TaskComments task={existing} text={comment} onText={setComment} onPost={postComment} />}
         <footer className="editor-actions">
           {existing && (
             <button type="button" className="btn btn-danger" onClick={remove}>

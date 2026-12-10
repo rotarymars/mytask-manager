@@ -1310,7 +1310,8 @@ a.type-label:hover {
   border-color: var(--margin);
 }
 
-.time-spent h3 {
+.time-spent h3,
+.comments h3 {
   display: flex;
   gap: 0.5rem;
   margin-bottom: 0.35rem;
@@ -1319,7 +1320,8 @@ a.type-label:hover {
   color: var(--pencil);
 }
 
-.time-spent h3 span {
+.time-spent h3 span,
+.comments h3 span {
   color: var(--ink);
   font-weight: 650;
 }
@@ -1361,6 +1363,65 @@ a.type-label:hover {
   border: 1px solid var(--rule-strong);
   border-radius: 6px;
   background: var(--paper);
+}
+
+.comment-list {
+  list-style: none;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.comment-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 0.5rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.comment-list time {
+  font-size: 0.78rem;
+  color: var(--pencil);
+}
+
+.comment-list p {
+  grid-column: 1;
+  margin: 0.05rem 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-variation-settings: 'CASL' 1;
+}
+
+.comment-list button {
+  grid-area: 1 / 2 / span 2;
+}
+
+.comment-confirm {
+  align-self: center;
+  color: var(--margin);
+  white-space: nowrap;
+}
+
+.comment-new {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.comment-new textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.3rem;
+  max-height: 9rem;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 6px;
+  background: var(--paper);
+  line-height: 1.4;
+  resize: none;
+  field-sizing: content;
 }
 
 .timer-bar {
