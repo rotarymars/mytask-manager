@@ -50,12 +50,15 @@ function StatsTable({ rows, caption, empty }: { rows: Row[]; caption: string; em
                   <th scope="row">{label}</th>
                   <td>{s.count}</td>
                   <td className="bar-col">
-                    <span className="avg">{formatDuration(s.avg)}</span>
-                    <span
-                      className="bar"
-                      style={{ ...(color ? tagStyle(color) : {}), width: `${(s.avg / longest) * 100}%` }}
-                      aria-hidden
-                    />
+                    <div className="bar-cell">
+                      <span className="avg">{formatDuration(s.avg)}</span>
+                      <span className="bar-track" aria-hidden>
+                        <span
+                          className="bar"
+                          style={{ ...(color ? tagStyle(color) : {}), width: `${(s.avg / longest) * 100}%` }}
+                        />
+                      </span>
+                    </div>
                   </td>
                   <td>{formatDuration(s.median)}</td>
                   <td className="muted">
@@ -76,9 +79,9 @@ function StatsTable({ rows, caption, empty }: { rows: Row[]; caption: string; em
 function TagLabel({ tag }: { tag: Tag | null }) {
   if (!tag) return <span className="muted">No tag</span>;
   return (
-    <span className="tag" style={tagStyle(tag.color)}>
+    <a className="tag" href={`#/tags/${tag.id}`} style={tagStyle(tag.color)}>
       {tag.name}
-    </span>
+    </a>
   );
 }
 

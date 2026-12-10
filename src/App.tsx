@@ -9,6 +9,7 @@ import { InboxPage } from './pages/InboxPage';
 import { RoutinesPage } from './pages/RoutinesPage';
 import { WeekPage } from './pages/WeekPage';
 import { StatsPage } from './pages/StatsPage';
+import { TagPage } from './pages/TagPage';
 
 export default function App() {
   const [page = 'today', param] = useRoute();
@@ -25,6 +26,8 @@ export default function App() {
         return <WeekPage date={day} />;
       case 'stats':
         return <StatsPage />;
+      case 'tags':
+        return <TagPage id={param ?? ''} />;
       default:
         return <DayPage key={day} date={day} />;
     }
@@ -32,7 +35,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <Sidebar page={page === 'day' && day === today ? 'today' : page} />
+      <Sidebar page={page === 'day' && day === today ? 'today' : page} param={param} />
       <main className="main">
         <TimerBar />
         {content()}
