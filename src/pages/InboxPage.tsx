@@ -15,14 +15,16 @@ export function InboxPage() {
         <h1>Inbox</h1>
         <p className="page-sub">Tasks without a day</p>
       </header>
-      <QuickAdd onAdd={(title) => addTask({ title })} placeholder="Add to inbox" />
-      <TaskList tasks={open} empty="Inbox is empty." />
-      {done.length > 0 && (
-        <details className="done-section">
-          <summary>Completed ({done.length})</summary>
-          <TaskList tasks={done} />
-        </details>
-      )}
+      <div className="sheet">
+        <QuickAdd onAdd={(title) => addTask({ title })} placeholder="Add to inbox" />
+        <TaskList tasks={open} empty="Inbox is empty." />
+        {done.length > 0 && (
+          <details className="sheet-section">
+            <summary>Completed ({done.length})</summary>
+            <TaskList tasks={done} />
+          </details>
+        )}
+      </div>
     </div>
   );
 }

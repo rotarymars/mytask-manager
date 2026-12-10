@@ -20,7 +20,7 @@ export function Sidebar({ page }: { page: string }) {
           <li key={p}>
             <a href={`#/${p}`} className={page === p ? 'active' : undefined}>
               <Icon size={18} aria-hidden />
-              <span>{label}</span>
+              <span className="label">{label}</span>
               {p === 'inbox' && inboxCount > 0 && <span className="count">{inboxCount}</span>}
             </a>
           </li>

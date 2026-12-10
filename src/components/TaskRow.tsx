@@ -13,7 +13,9 @@ export function TaskRow({ task }: { task: Task }) {
           aria-label={task.done ? 'Mark as not done' : 'Mark as done'}
         />
       </label>
-      <span className="task-title">{task.title}</span>
+      <span className="task-title">
+        <span className="title-text">{task.title}</span>
+      </span>
       <button className="icon-btn" onClick={() => deleteTask(task.id)} aria-label="Delete task">
         <Trash2 size={16} />
       </button>

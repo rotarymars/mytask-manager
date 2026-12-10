@@ -17,14 +17,16 @@ export function DayPage({ date }: { date: DateKey }) {
         <h1>{formatWeekday(date)}</h1>
         <p className="page-sub">{formatDate(date)}</p>
       </header>
-      <QuickAdd onAdd={(title) => addTask({ title, date })} />
-      <TaskList tasks={open} empty="Nothing planned yet." />
-      {done.length > 0 && (
-        <details className="done-section">
-          <summary>Completed ({done.length})</summary>
-          <TaskList tasks={done} />
-        </details>
-      )}
+      <div className="sheet">
+        <QuickAdd onAdd={(title) => addTask({ title, date })} />
+        <TaskList tasks={open} empty="Nothing planned yet." />
+        {done.length > 0 && (
+          <details className="sheet-section">
+            <summary>Completed ({done.length})</summary>
+            <TaskList tasks={done} />
+          </details>
+        )}
+      </div>
     </div>
   );
 }
