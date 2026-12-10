@@ -14,6 +14,15 @@ function list<T>(v: unknown, fn: (item: unknown) => T | null): T[] {
   return v.map(fn).filter((x): x is T => x !== null);
 }
 
+function uniqueIds<T extends { id: string }>(items: T[]): T[] {
+  const seen = new Set<string>();
+  return items.filter((x) => {
+    if (seen.has(x.id)) return false;
+    seen.add(x.id);
+    return true;
+  });
+}
+
 const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
 
 function tag(v: unknown): Tag | null {
@@ -123,15 +132,15 @@ export function emptyState(): AppState {
 
 export function normalizeState(raw: unknown): AppState {
   const o = isObj(raw) ? raw : {};
-  const tags = list(o.tags, tag);
+  const tags = uniqueIds(list(o.tags, tag));
   const tagIds = new Set(tags.map((t) => t.id));
   const known = <T extends { tagIds: string[] }>(x: T): T => ({
     ...x,
     tagIds: x.tagIds.filter((id) => tagIds.has(id)),
   });
-  const routines = list(o.routines, routine).map(known);
+  const routines = uniqueIds(list(o.routines, routine)).map(known);
   const routineIds = new Set(routines.map((r) => r.id));
-  const tasks = list(o.tasks, task)
+  const tasks = uniqueIds(list(o.tasks, task))
     .map(known)
     .map((t) => (t.routineId && routineIds.has(t.routineId) ? t : { ...t, routineId: null, routineDate: null }));
   const t = timer(o.timer);
