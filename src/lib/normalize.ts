@@ -1,4 +1,5 @@
-import type { AppState, Session, Tag, Task, Timer } from '../types';
+import type { AppState, Repeat, Routine, Session, Tag, Task, Timer } from '../types';
+import { todayKey } from './dates';
 import { TAG_COLORS } from './colors';
 
 type Obj = Record<string, unknown>;
@@ -42,12 +43,16 @@ const minute = (v: unknown) => {
   return n !== null && n >= 0 && n <= 1440 ? Math.round(n) : null;
 };
 
+function timeRange(v: Obj): [number | null, number | null] {
+  const start = minute(v.start);
+  const end = minute(v.end);
+  return start === null || end === null || end <= start ? [null, null] : [start, end];
+}
+
 function task(v: unknown): Task | null {
   if (!isObj(v) || typeof v.id !== 'string') return null;
   const date = dateKey(v.date);
-  let start = minute(v.start);
-  let end = minute(v.end);
-  if (!date || start === null || end === null || end <= start) start = end = null;
+  const [start, end] = date ? timeRange(v) : [null, null];
   return {
     id: v.id,
     title: str(v.title),
@@ -60,19 +65,61 @@ function task(v: unknown): Task | null {
     done: v.done === true,
     doneAt: num(v.doneAt),
     sessions: list(v.sessions, session),
+    routineId: typeof v.routineId === 'string' ? v.routineId : null,
+    routineDate: dateKey(v.routineDate),
+    createdAt: num(v.createdAt) ?? Date.now(),
+  };
+}
+
+function repeat(v: unknown): Repeat {
+  const o = isObj(v) ? v : {};
+  const interval = Math.max(1, Math.round(num(o.interval) ?? 1));
+  if (o.type === 'weekly') {
+    const days = Array.isArray(o.days) ? o.days.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6) : [];
+    return { type: 'weekly', interval, days: days.length ? [...new Set(days as number[])].sort() : [1] };
+  }
+  if (o.type === 'monthly') {
+    return { type: 'monthly', day: Math.min(31, Math.max(1, Math.round(num(o.day) ?? 1))) };
+  }
+  return { type: 'daily', interval };
+}
+
+function routine(v: unknown): Routine | null {
+  if (!isObj(v) || typeof v.id !== 'string') return null;
+  const [start, end] = timeRange(v);
+  return {
+    id: v.id,
+    title: str(v.title),
+    notes: str(v.notes),
+    tagIds: strings(v.tagIds),
+    repeat: repeat(v.repeat),
+    startDate: dateKey(v.startDate) ?? todayKey(),
+    start,
+    end,
+    estimate: num(v.estimate),
+    active: v.active !== false,
+    skips: strings(v.skips).filter((d) => dateKey(d)),
     createdAt: num(v.createdAt) ?? Date.now(),
   };
 }
 
 export function emptyState(): AppState {
-  return { version: 1, tasks: [], tags: [], timer: null };
+  return { version: 1, tasks: [], tags: [], routines: [], timer: null };
 }
 
 export function normalizeState(raw: unknown): AppState {
   const o = isObj(raw) ? raw : {};
   const tags = list(o.tags, tag);
   const tagIds = new Set(tags.map((t) => t.id));
-  const tasks = list(o.tasks, task).map((t) => ({ ...t, tagIds: t.tagIds.filter((id) => tagIds.has(id)) }));
+  const known = <T extends { tagIds: string[] }>(x: T): T => ({
+    ...x,
+    tagIds: x.tagIds.filter((id) => tagIds.has(id)),
+  });
+  const routines = list(o.routines, routine).map(known);
+  const routineIds = new Set(routines.map((r) => r.id));
+  const tasks = list(o.tasks, task)
+    .map(known)
+    .map((t) => (t.routineId && routineIds.has(t.routineId) ? t : { ...t, routineId: null, routineDate: null }));
   const t = timer(o.timer);
-  return { version: 1, tasks, tags, timer: t && tasks.some((x) => x.id === t.taskId) ? t : null };
+  return { version: 1, tasks, tags, routines, timer: t && tasks.some((x) => x.id === t.taskId) ? t : null };
 }

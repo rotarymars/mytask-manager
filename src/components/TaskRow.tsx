@@ -1,4 +1,4 @@
-import { Pause, Play } from 'lucide-react';
+import { Pause, Play, Repeat } from 'lucide-react';
 import type { Task } from '../types';
 import { startTimer, stopTimer, toggleDone } from '../actions';
 import { dnd, openTask } from '../ui';
@@ -44,7 +44,10 @@ export function TaskRow({ task, showDate }: { task: Task; showDate?: boolean }) 
       <button className="task-title" onClick={() => openTask(task.id)}>
         <span className="task-when">{task.start !== null ? formatClock(task.start) : ''}</span>
         <span className="task-text">
-          <span className="title-text">{task.title}</span>
+          <span className="title-line">
+            <span className="title-text">{task.title}</span>
+            {task.routineId && <Repeat className="routine-icon" size={13} aria-label="Routine" />}
+          </span>
           {(task.notes || (showDate && task.date)) && (
             <span className="task-notes">
               {showDate && task.date && <span className="task-date">{formatShort(task.date)}</span>}

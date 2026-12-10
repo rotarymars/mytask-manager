@@ -6,6 +6,7 @@ import { Dialogs } from './components/Dialogs';
 import { TimerBar } from './components/TimerBar';
 import { DayPage } from './pages/DayPage';
 import { InboxPage } from './pages/InboxPage';
+import { RoutinesPage } from './pages/RoutinesPage';
 
 export default function App() {
   const [page = 'today', param] = useRoute();
@@ -17,7 +18,7 @@ export default function App() {
       <Sidebar page={page === 'day' && day === today ? 'today' : page} />
       <main className="main">
         <TimerBar />
-        {page === 'inbox' ? <InboxPage /> : <DayPage key={day} date={day} />}
+        {page === 'inbox' ? <InboxPage /> : page === 'routines' ? <RoutinesPage /> : <DayPage key={day} date={day} />}
       </main>
       <Dialogs />
     </div>

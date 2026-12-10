@@ -4,6 +4,7 @@ import { useAppState } from '../store';
 import { addTask, moveTasks } from '../actions';
 import { addDays, dayBounds, formatDate, formatDuration, formatTracked, formatWeekday } from '../lib/dates';
 import { plannedMinutes, trackedBetween } from '../lib/stats';
+import { tasksForDay } from '../lib/routines';
 import { useToday } from '../hooks/useToday';
 import { useNow } from '../hooks/useNow';
 import { QuickAdd } from '../components/QuickAdd';
@@ -21,7 +22,7 @@ export function DayPage({ date }: { date: DateKey }) {
   const state = useAppState();
   const today = useToday();
   const now = useNow(30_000, !!state.timer);
-  const tasks = state.tasks.filter((t) => t.date === date);
+  const tasks = tasksForDay(state, date, today);
   const open = tasks.filter((t) => !t.done).sort(byTime);
   const done = tasks.filter((t) => t.done).sort((a, b) => (a.doneAt ?? 0) - (b.doneAt ?? 0));
   const overdue =

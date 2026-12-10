@@ -23,6 +23,29 @@ export interface Task {
   done: boolean;
   doneAt: number | null;
   sessions: Session[];
+  routineId: string | null;
+  routineDate: DateKey | null;
+  createdAt: number;
+  virtual?: boolean;
+}
+
+export type Repeat =
+  | { type: 'daily'; interval: number }
+  | { type: 'weekly'; interval: number; days: number[] }
+  | { type: 'monthly'; day: number };
+
+export interface Routine {
+  id: string;
+  title: string;
+  notes: string;
+  tagIds: string[];
+  repeat: Repeat;
+  startDate: DateKey;
+  start: number | null;
+  end: number | null;
+  estimate: number | null;
+  active: boolean;
+  skips: DateKey[];
   createdAt: number;
 }
 
@@ -35,5 +58,6 @@ export interface AppState {
   version: 1;
   tasks: Task[];
   tags: Tag[];
+  routines: Routine[];
   timer: Timer | null;
 }

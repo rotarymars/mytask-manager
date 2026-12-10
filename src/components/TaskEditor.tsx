@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { X } from 'lucide-react';
 import type { Session, Task } from '../types';
 import { useAppState } from '../store';
-import { closeEditor, type EditTarget } from '../ui';
+import { closeEditor, openRoutine, type EditTarget } from '../ui';
+import { findTask } from '../lib/routines';
 import { addTask, deleteTask, updateTask } from '../actions';
 import {
   formatClock,
@@ -43,7 +44,8 @@ function toDraft(t: Partial<Task>): Draft {
 
 export function TaskEditor({ target }: { target: EditTarget }) {
   const state = useAppState();
-  const existing = 'id' in target ? state.tasks.find((t) => t.id === target.id) : undefined;
+  const existing = 'id' in target ? findTask(state, target.id) : undefined;
+  const routine = existing?.routineId ? state.routines.find((r) => r.id === existing.routineId) : undefined;
   const [draft, setDraft] = useState(() => toDraft(existing ?? ('defaults' in target ? target.defaults : {})));
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [extra, setExtra] = useState('');
@@ -122,6 +124,15 @@ export function TaskEditor({ target }: { target: EditTarget }) {
           aria-label="Notes"
           rows={3}
         />
+        {routine && (
+          <p className="hint routine-link">
+            From the routine{' '}
+            <button type="button" className="link-btn" onClick={() => openRoutine(routine.id)}>
+              {routine.title}
+            </button>
+            . Changes here only affect this day.
+          </p>
+        )}
         <TagPicker value={draft.tagIds} onChange={(ids) => change('tagIds', ids)} />
         <div className="field-row">
           <label className="field">
