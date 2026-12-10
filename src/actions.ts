@@ -1,4 +1,4 @@
-import { setState } from './store';
+import { getState, setState } from './store';
 import type { AppState, Routine, Tag, Task } from './types';
 import { uid } from './lib/id';
 import { nextColor } from './lib/colors';
@@ -119,6 +119,14 @@ export function addTag(name: string) {
     tags: [...s.tags, { id, name, color: nextColor(s.tags.map((t) => t.color)), updatedAt: Date.now() }],
   }));
   return id;
+}
+
+export function ensureTags(names: string[]) {
+  const ids = names.map((name) => {
+    const existing = getState().tags.find((t) => t.name.toLowerCase() === name.toLowerCase());
+    return existing ? existing.id : addTag(name);
+  });
+  return [...new Set(ids)];
 }
 
 export function updateTag(id: string, patch: Partial<Tag>) {

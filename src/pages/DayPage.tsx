@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { DateKey, Task } from '../types';
 import { useAppState } from '../store';
-import { addTask, moveTasks } from '../actions';
+import { moveTasks } from '../actions';
 import { addDays, dayBounds, formatDate, formatDuration, formatTracked, formatWeekday } from '../lib/dates';
 import { plannedMinutes, trackedBetween } from '../lib/stats';
 import { tasksForDay } from '../lib/routines';
@@ -84,7 +84,7 @@ export function DayPage({ date }: { date: DateKey }) {
       </header>
       <div className="day-columns">
         <div className="sheet">
-          <QuickAdd onAdd={(title) => addTask({ title, date })} />
+          <QuickAdd date={date} />
           {overdue.length > 0 && (
             <section>
               <h2 className="sheet-heading">

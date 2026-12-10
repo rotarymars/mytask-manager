@@ -720,10 +720,40 @@ a.tag {
 
 .quick-add {
   display: grid;
-  grid-template-columns: var(--margin-x) 1fr;
+  grid-template-columns: var(--margin-x) minmax(0, 1fr) auto;
   align-items: center;
   min-height: 2.9rem;
   border-bottom: 1px solid var(--rule-strong);
+}
+
+.quick-found {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: -0.25rem;
+  padding: 0 0.85rem 0.55rem;
+  font-size: 0.85rem;
+  color: var(--pencil);
+}
+
+.quick-found:empty {
+  display: none;
+}
+
+.tag-new {
+  background: none;
+  outline: 1px dashed var(--rule-strong);
+  outline-offset: -1px;
+  color: var(--ink);
+}
+
+.quick-tip {
+  padding-right: 0.85rem;
+  font-size: 0.85rem;
+  color: var(--pencil);
+  white-space: nowrap;
 }
 
 .quick-add svg {
@@ -1479,6 +1509,10 @@ a.tag {
 
   .page-head h1 {
     font-size: 2rem;
+  }
+
+  .quick-tip {
+    display: none;
   }
 }
 

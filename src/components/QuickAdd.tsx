@@ -1,21 +1,38 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
+import type { DateKey } from '../types';
+import { useAppState } from '../store';
+import { addTask, ensureTags } from '../actions';
+import { parseQuickAdd } from '../lib/quickAdd';
+import { formatClock, formatDuration, todayKey } from '../lib/dates';
+import { tagStyle } from '../lib/colors';
 
 interface Props {
-  onAdd: (text: string) => void;
+  date?: DateKey | null;
   placeholder?: string;
 }
 
-export function QuickAdd({ onAdd, placeholder = 'Add a task' }: Props) {
+export function QuickAdd({ date = null, placeholder = 'Add a task' }: Props) {
+  const { tags } = useAppState();
   const [text, setText] = useState('');
+  const [focused, setFocused] = useState(false);
+  const parsed = useMemo(() => parseQuickAdd(text), [text]);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    const value = text.trim();
-    if (!value) return;
-    onAdd(value);
+    if (!text.trim()) return;
+    addTask({
+      title: parsed.title,
+      date: parsed.start !== null ? (date ?? todayKey()) : date,
+      tagIds: ensureTags(parsed.tags),
+      estimate: parsed.estimate,
+      start: parsed.start,
+      end: parsed.end,
+    });
     setText('');
   }
+
+  const found = parsed.tags.length > 0 || parsed.estimate !== null || parsed.start !== null;
 
   return (
     <form className="quick-add" onSubmit={submit}>
@@ -23,9 +40,38 @@ export function QuickAdd({ onAdd, placeholder = 'Add a task' }: Props) {
       <input
         value={text}
         onChange={(e) => setText(e.target.value)}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         placeholder={placeholder}
         aria-label={placeholder}
+        aria-describedby="quick-add-found"
       />
+      {focused && !text && <span className="quick-tip">Try #tag, 30m or 9:00-10:00</span>}
+      <div id="quick-add-found" className="quick-found" aria-live="polite">
+        {found && (
+          <>
+            {parsed.tags.map((name) => {
+              const tag = tags.find((t) => t.name.toLowerCase() === name.toLowerCase());
+              return tag ? (
+                <span key={name} className="tag" style={tagStyle(tag.color)}>
+                  {tag.name}
+                </span>
+              ) : (
+                <span key={name} className="tag tag-new" title="New tag">
+                  +{name}
+                </span>
+              );
+            })}
+            {parsed.estimate !== null && <span>~{formatDuration(parsed.estimate)}</span>}
+            {parsed.start !== null && parsed.end !== null && (
+              <span>
+                {date ? '' : 'Today '}
+                {formatClock(parsed.start)}–{formatClock(parsed.end)}
+              </span>
+            )}
+          </>
+        )}
+      </div>
     </form>
   );
 }

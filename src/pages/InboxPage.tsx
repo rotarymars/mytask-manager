@@ -1,5 +1,4 @@
 import { useAppState } from '../store';
-import { addTask } from '../actions';
 import { QuickAdd } from '../components/QuickAdd';
 import { TaskList } from '../components/TaskList';
 
@@ -16,7 +15,7 @@ export function InboxPage() {
         <p className="page-sub">Tasks without a day</p>
       </header>
       <div className="sheet">
-        <QuickAdd onAdd={(title) => addTask({ title })} placeholder="Add to inbox" />
+        <QuickAdd placeholder="Add to inbox" />
         <TaskList tasks={open} empty="Inbox is empty." />
         {done.length > 0 && (
           <details className="sheet-section">
