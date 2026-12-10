@@ -5,6 +5,16 @@ import { nextColor } from './lib/colors';
 import { makeOccurrence, parseOccurrenceId } from './lib/routines';
 import { todayKey } from './lib/dates';
 
+const touch = <T extends { updatedAt: number }>(x: T): T => ({ ...x, updatedAt: Date.now() });
+
+const KEEP_DELETED = 400 * 86_400_000;
+
+function tombstone(s: AppState, ...ids: string[]): Record<string, number> {
+  const now = Date.now();
+  const kept = Object.entries(s.deleted).filter(([, at]) => now - at < KEEP_DELETED);
+  return Object.fromEntries([...kept, ...ids.map((id) => [id, now])]);
+}
+
 function materialize(s: AppState, id: string): AppState {
   if (s.tasks.some((t) => t.id === id)) return s;
   const occ = parseOccurrenceId(id);
@@ -15,10 +25,11 @@ function materialize(s: AppState, id: string): AppState {
 
 function mapTask(s: AppState, id: string, fn: (t: Task) => Task): AppState {
   const next = materialize(s, id);
-  return { ...next, tasks: next.tasks.map((t) => (t.id === id ? fn(t) : t)) };
+  return { ...next, tasks: next.tasks.map((t) => (t.id === id ? touch(fn(t)) : t)) };
 }
 
 export function addTask(fields: Partial<Task> & { title: string }) {
+  const now = Date.now();
   const task: Task = {
     id: uid(),
     notes: '',
@@ -32,7 +43,8 @@ export function addTask(fields: Partial<Task> & { title: string }) {
     sessions: [],
     routineId: null,
     routineDate: null,
-    createdAt: Date.now(),
+    createdAt: now,
+    updatedAt: now,
     ...fields,
   };
   setState((s) => ({ ...s, tasks: [...s.tasks, task] }));
@@ -69,10 +81,11 @@ export function deleteTask(id: string) {
       tasks: s.tasks.filter((t) => t.id !== id),
       routines: s.routines.map((r) =>
         r.id === routineId && routineDate && !r.skips.includes(routineDate)
-          ? { ...r, skips: [...r.skips, routineDate] }
+          ? touch({ ...r, skips: [...r.skips, routineDate] })
           : r,
       ),
       timer: s.timer?.taskId === id ? null : s.timer,
+      deleted: task ? tombstone(s, id) : s.deleted,
     };
   });
 }
@@ -87,7 +100,7 @@ function endTimer(s: AppState): AppState {
   return {
     ...s,
     timer: null,
-    tasks: s.tasks.map((t) => (t.id === taskId ? { ...t, sessions: [...t.sessions, { start, end }] } : t)),
+    tasks: s.tasks.map((t) => (t.id === taskId ? touch({ ...t, sessions: [...t.sessions, { start, end }] }) : t)),
   };
 }
 
@@ -101,26 +114,31 @@ export function stopTimer() {
 
 export function addTag(name: string) {
   const id = uid();
-  setState((s) => ({ ...s, tags: [...s.tags, { id, name, color: nextColor(s.tags.map((t) => t.color)) }] }));
+  setState((s) => ({
+    ...s,
+    tags: [...s.tags, { id, name, color: nextColor(s.tags.map((t) => t.color)), updatedAt: Date.now() }],
+  }));
   return id;
 }
 
 export function updateTag(id: string, patch: Partial<Tag>) {
-  setState((s) => ({ ...s, tags: s.tags.map((t) => (t.id === id ? { ...t, ...patch } : t)) }));
+  setState((s) => ({ ...s, tags: s.tags.map((t) => (t.id === id ? touch({ ...t, ...patch }) : t)) }));
 }
 
 export function deleteTag(id: string) {
-  const strip = <T extends { tagIds: string[] }>(x: T): T =>
-    x.tagIds.includes(id) ? { ...x, tagIds: x.tagIds.filter((t) => t !== id) } : x;
+  const strip = <T extends { tagIds: string[]; updatedAt: number }>(x: T): T =>
+    x.tagIds.includes(id) ? touch({ ...x, tagIds: x.tagIds.filter((t) => t !== id) }) : x;
   setState((s) => ({
     ...s,
     tags: s.tags.filter((t) => t.id !== id),
     tasks: s.tasks.map(strip),
     routines: s.routines.map(strip),
+    deleted: tombstone(s, id),
   }));
 }
 
 export function addRoutine(fields: Partial<Routine> & { title: string }) {
+  const now = Date.now();
   const routine: Routine = {
     id: uid(),
     notes: '',
@@ -132,7 +150,8 @@ export function addRoutine(fields: Partial<Routine> & { title: string }) {
     estimate: null,
     active: true,
     skips: [],
-    createdAt: Date.now(),
+    createdAt: now,
+    updatedAt: now,
     ...fields,
   };
   setState((s) => ({ ...s, routines: [...s.routines, routine] }));
@@ -140,13 +159,14 @@ export function addRoutine(fields: Partial<Routine> & { title: string }) {
 }
 
 export function updateRoutine(id: string, patch: Partial<Routine>) {
-  setState((s) => ({ ...s, routines: s.routines.map((r) => (r.id === id ? { ...r, ...patch } : r)) }));
+  setState((s) => ({ ...s, routines: s.routines.map((r) => (r.id === id ? touch({ ...r, ...patch }) : r)) }));
 }
 
 export function deleteRoutine(id: string) {
   setState((s) => ({
     ...s,
     routines: s.routines.filter((r) => r.id !== id),
-    tasks: s.tasks.map((t) => (t.routineId === id ? { ...t, routineId: null, routineDate: null } : t)),
+    tasks: s.tasks.map((t) => (t.routineId === id ? touch({ ...t, routineId: null, routineDate: null }) : t)),
+    deleted: tombstone(s, id),
   }));
 }

@@ -4,6 +4,7 @@ export interface Tag {
   id: string;
   name: string;
   color: string;
+  updatedAt: number;
 }
 
 export interface Session {
@@ -26,6 +27,7 @@ export interface Task {
   routineId: string | null;
   routineDate: DateKey | null;
   createdAt: number;
+  updatedAt: number;
   virtual?: boolean;
 }
 
@@ -47,6 +49,7 @@ export interface Routine {
   active: boolean;
   skips: DateKey[];
   createdAt: number;
+  updatedAt: number;
 }
 
 export interface Timer {
@@ -60,4 +63,5 @@ export interface AppState {
   tags: Tag[];
   routines: Routine[];
   timer: Timer | null;
+  deleted: Record<string, number>;
 }

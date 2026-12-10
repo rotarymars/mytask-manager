@@ -92,6 +92,7 @@ export function makeOccurrence(r: Routine, date: DateKey): Task {
     routineId: r.id,
     routineDate: date,
     createdAt: r.createdAt,
+    updatedAt: Date.now(),
   };
 }
 

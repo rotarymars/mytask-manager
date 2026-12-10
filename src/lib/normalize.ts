@@ -22,7 +22,21 @@ function tag(v: unknown): Tag | null {
     id: v.id,
     name: str(v.name) || 'tag',
     color: typeof v.color === 'string' && /^#[0-9a-f]{6}$/i.test(v.color) ? v.color : TAG_COLORS[0],
+    updatedAt: num(v.updatedAt) ?? 0,
   };
+}
+
+function stamps(v: Obj) {
+  const createdAt = num(v.createdAt) ?? 0;
+  return { createdAt, updatedAt: num(v.updatedAt) ?? createdAt };
+}
+
+function tombstones(v: unknown) {
+  const out: Record<string, number> = {};
+  if (isObj(v)) {
+    for (const [id, at] of Object.entries(v)) if (num(at) !== null) out[id] = at as number;
+  }
+  return out;
 }
 
 function session(v: unknown): Session | null {
@@ -67,7 +81,7 @@ function task(v: unknown): Task | null {
     sessions: list(v.sessions, session),
     routineId: typeof v.routineId === 'string' ? v.routineId : null,
     routineDate: dateKey(v.routineDate),
-    createdAt: num(v.createdAt) ?? Date.now(),
+    ...stamps(v),
   };
 }
 
@@ -99,12 +113,12 @@ function routine(v: unknown): Routine | null {
     estimate: num(v.estimate),
     active: v.active !== false,
     skips: strings(v.skips).filter((d) => dateKey(d)),
-    createdAt: num(v.createdAt) ?? Date.now(),
+    ...stamps(v),
   };
 }
 
 export function emptyState(): AppState {
-  return { version: 1, tasks: [], tags: [], routines: [], timer: null };
+  return { version: 1, tasks: [], tags: [], routines: [], timer: null, deleted: {} };
 }
 
 export function normalizeState(raw: unknown): AppState {
@@ -121,5 +135,12 @@ export function normalizeState(raw: unknown): AppState {
     .map(known)
     .map((t) => (t.routineId && routineIds.has(t.routineId) ? t : { ...t, routineId: null, routineDate: null }));
   const t = timer(o.timer);
-  return { version: 1, tasks, tags, routines, timer: t && tasks.some((x) => x.id === t.taskId) ? t : null };
+  return {
+    version: 1,
+    tasks,
+    tags,
+    routines,
+    timer: t && tasks.some((x) => x.id === t.taskId) ? t : null,
+    deleted: tombstones(o.deleted),
+  };
 }
