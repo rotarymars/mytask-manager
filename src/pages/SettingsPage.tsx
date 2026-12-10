@@ -242,7 +242,7 @@ export function SettingsPage() {
 
       <section className="panel">
         <h2 className="section-title">Start over</h2>
-        <p>Delete every task, routine and tag in this browser. Export first if you might want them back.</p>
+        <p>Delete every task, routine, tag and type in this browser. Export first if you might want them back.</p>
         <div className="actions">
           <button
             className="btn btn-danger"

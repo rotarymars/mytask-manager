@@ -14,7 +14,7 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: '
 
 function counts(s: AppState) {
   const n = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
-  return `${n(s.tasks.length, 'task')}, ${n(s.routines.length, 'routine')}, ${n(s.tags.length, 'tag')}`;
+  return `${n(s.tasks.length, 'task')}, ${n(s.routines.length, 'routine')}, ${n(s.tags.length, 'tag')}, ${n(s.types.length, 'type')}`;
 }
 
 export function ImportDialog({ backup, current, onMerge, onReplace, onCancel }: Props) {

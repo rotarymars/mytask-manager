@@ -8,8 +8,15 @@ import { emptyState, normalizeState } from './normalize';
 const state: AppState = normalizeState({
   ...emptyState(),
   tags: [{ id: 'w', name: 'writing', color: '#ffe45e', updatedAt: 3 }],
+  types: [{ id: 'e', name: 'Essay', updatedAt: 3 }],
   tasks: [
-    finished(45, { title: 'Draft, then "edit"', tagIds: ['w'], notes: 'line one\nline two', date: '2026-12-10' }),
+    finished(45, {
+      title: 'Draft, then "edit"',
+      tagIds: ['w'],
+      typeId: 'e',
+      notes: 'line one\nline two',
+      date: '2026-12-10',
+    }),
     makeTask({ title: 'Plan the week', date: '2026-12-11', start: 540, end: 600, estimate: 60 }),
   ],
 });
@@ -37,7 +44,7 @@ describe('backups', () => {
     const lines = csv.split('\r\n');
     expect(csv.startsWith('﻿id,title,')).toBe(true);
     expect(lines[1]).toContain(',"Draft, then ""edit""",2026-12-10,,,,45,yes,');
-    expect(lines[1]).toContain(',writing,,"line one\nline two"');
+    expect(lines[1]).toContain(',Essay,writing,,"line one\nline two"');
     expect(lines[2]).toContain(',Plan the week,2026-12-11,09:00,10:00,60,0,no,');
   });
 });

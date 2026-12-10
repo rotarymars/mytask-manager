@@ -24,6 +24,7 @@ function csv(rows: Cell[][]) {
 
 export function tasksCsv(state: AppState) {
   const tagNames = new Map(state.tags.map((t) => [t.id, t.name]));
+  const typeNames = new Map(state.types.map((t) => [t.id, t.name]));
   const routineNames = new Map(state.routines.map((r) => [r.id, r.title]));
   const rows: Cell[][] = [
     [
@@ -36,6 +37,7 @@ export function tasksCsv(state: AppState) {
       'tracked_min',
       'done',
       'done_at',
+      'type',
       'tags',
       'routine',
       'notes',
@@ -52,6 +54,7 @@ export function tasksCsv(state: AppState) {
       Math.round(trackedMs(t) / 6000) / 10,
       t.done ? 'yes' : 'no',
       iso(t.doneAt),
+      t.typeId ? typeNames.get(t.typeId) : '',
       t.tagIds.map((id) => tagNames.get(id)).join(' '),
       t.routineId ? routineNames.get(t.routineId) : '',
       t.notes,
@@ -62,12 +65,14 @@ export function tasksCsv(state: AppState) {
 
 export function sessionsCsv(state: AppState) {
   const tagNames = new Map(state.tags.map((t) => [t.id, t.name]));
-  const rows: Cell[][] = [['task_id', 'task', 'tags', 'date', 'start', 'end', 'minutes']];
+  const typeNames = new Map(state.types.map((t) => [t.id, t.name]));
+  const rows: Cell[][] = [['task_id', 'task', 'type', 'tags', 'date', 'start', 'end', 'minutes']];
   for (const t of state.tasks) {
     for (const s of t.sessions) {
       rows.push([
         t.id,
         t.title,
+        t.typeId ? typeNames.get(t.typeId) : '',
         t.tagIds.map((id) => tagNames.get(id)).join(' '),
         toKey(new Date(s.start)),
         iso(s.start),

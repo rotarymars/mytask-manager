@@ -7,6 +7,12 @@ export interface Tag {
   updatedAt: number;
 }
 
+export interface TaskType {
+  id: string;
+  name: string;
+  updatedAt: number;
+}
+
 export interface Session {
   start: number;
   end: number;
@@ -17,6 +23,7 @@ export interface Task {
   title: string;
   notes: string;
   tagIds: string[];
+  typeId: string | null;
   date: DateKey | null;
   start: number | null;
   end: number | null;
@@ -41,6 +48,7 @@ export interface Routine {
   title: string;
   notes: string;
   tagIds: string[];
+  typeId: string | null;
   repeat: Repeat;
   startDate: DateKey;
   start: number | null;
@@ -71,6 +79,7 @@ export interface AppState {
   version: 1;
   tasks: Task[];
   tags: Tag[];
+  types: TaskType[];
   routines: Routine[];
   timer: Timer | null;
   deleted: Record<string, number>;

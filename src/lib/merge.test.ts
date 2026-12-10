@@ -11,6 +11,7 @@ const routine = (fields: Partial<Routine>): Routine => ({
   title: 'Gym',
   notes: '',
   tagIds: [],
+  typeId: null,
   repeat: { type: 'daily', interval: 1 },
   startDate: '2026-12-01',
   start: null,
@@ -65,6 +66,20 @@ describe('mergeStates', () => {
     const merged = mergeStates(local, state({ deleted: { w: 5 } }));
     expect(merged.tags).toEqual([]);
     expect(merged.tasks[0].tagIds).toEqual([]);
+  });
+
+  it('takes the newer name for a type and drops deleted ones', () => {
+    const local = state({
+      types: [
+        { id: 'p', name: 'Problem set', updatedAt: 1 },
+        { id: 'r', name: 'Reading', updatedAt: 1 },
+      ],
+      tasks: [makeTask({ id: 'a', typeId: 'r' })],
+    });
+    const incoming = state({ types: [{ id: 'p', name: 'Problem sets', updatedAt: 2 }], deleted: { r: 5 } });
+    const merged = mergeStates(local, incoming);
+    expect(merged.types).toEqual([{ id: 'p', name: 'Problem sets', updatedAt: 2 }]);
+    expect(merged.tasks[0].typeId).toBeNull();
   });
 
   it('combines skipped routine days', () => {

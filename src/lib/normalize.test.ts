@@ -49,11 +49,25 @@ describe('normalizeState', () => {
 
   it('forgets links to things that no longer exist', () => {
     const state = normalizeState({
-      tasks: [{ id: '1', routineId: 'gone', routineDate: '2026-12-10' }],
+      tasks: [{ id: '1', routineId: 'gone', routineDate: '2026-12-10', typeId: 'gone' }],
+      routines: [{ id: 'r', typeId: 'gone' }],
       timer: { taskId: 'missing', start: 1 },
     });
-    expect(state.tasks[0]).toMatchObject({ routineId: null, routineDate: null });
+    expect(state.tasks[0]).toMatchObject({ routineId: null, routineDate: null, typeId: null });
+    expect(state.routines[0].typeId).toBeNull();
     expect(state.timer).toBeNull();
+  });
+
+  it('reads task types', () => {
+    const state = normalizeState({
+      types: [{ id: 'p', name: 'Problem set', updatedAt: 4 }, { id: 'x' }, { name: 'No id' }],
+      tasks: [{ id: '1', typeId: 'p' }, { id: '2' }],
+    });
+    expect(state.types).toEqual([
+      { id: 'p', name: 'Problem set', updatedAt: 4 },
+      { id: 'x', name: 'type', updatedAt: 0 },
+    ]);
+    expect(state.tasks.map((t) => t.typeId)).toEqual(['p', null]);
   });
 
   it('keeps only the first item with a given id', () => {

@@ -1,4 +1,4 @@
-import type { AppState, Repeat, Routine, Session, Settings, Tag, Task, Timer } from '../types';
+import type { AppState, Repeat, Routine, Session, Settings, Tag, Task, TaskType, Timer } from '../types';
 import { todayKey } from './dates';
 import { TAG_COLORS } from './colors';
 
@@ -33,6 +33,11 @@ function tag(v: unknown): Tag | null {
     color: typeof v.color === 'string' && /^#[0-9a-f]{6}$/i.test(v.color) ? v.color : TAG_COLORS[0],
     updatedAt: num(v.updatedAt) ?? 0,
   };
+}
+
+function taskType(v: unknown): TaskType | null {
+  if (!isObj(v) || typeof v.id !== 'string') return null;
+  return { id: v.id, name: str(v.name) || 'type', updatedAt: num(v.updatedAt) ?? 0 };
 }
 
 function stamps(v: Obj) {
@@ -81,6 +86,7 @@ function task(v: unknown): Task | null {
     title: str(v.title),
     notes: str(v.notes),
     tagIds: strings(v.tagIds),
+    typeId: typeof v.typeId === 'string' ? v.typeId : null,
     date,
     start,
     end,
@@ -115,6 +121,7 @@ function routine(v: unknown): Routine | null {
     title: str(v.title),
     notes: str(v.notes),
     tagIds: strings(v.tagIds),
+    typeId: typeof v.typeId === 'string' ? v.typeId : null,
     repeat: repeat(v.repeat),
     startDate: dateKey(v.startDate) ?? todayKey(),
     start,
@@ -142,16 +149,28 @@ function settings(v: unknown): Settings {
 }
 
 export function emptyState(): AppState {
-  return { version: 1, tasks: [], tags: [], routines: [], timer: null, deleted: {}, settings: settings(null) };
+  return {
+    version: 1,
+    tasks: [],
+    tags: [],
+    types: [],
+    routines: [],
+    timer: null,
+    deleted: {},
+    settings: settings(null),
+  };
 }
 
 export function normalizeState(raw: unknown): AppState {
   const o = isObj(raw) ? raw : {};
   const tags = uniqueIds(list(o.tags, tag));
+  const types = uniqueIds(list(o.types, taskType));
   const tagIds = new Set(tags.map((t) => t.id));
-  const known = <T extends { tagIds: string[] }>(x: T): T => ({
+  const typeIds = new Set(types.map((t) => t.id));
+  const known = <T extends { tagIds: string[]; typeId: string | null }>(x: T): T => ({
     ...x,
     tagIds: x.tagIds.filter((id) => tagIds.has(id)),
+    typeId: x.typeId && typeIds.has(x.typeId) ? x.typeId : null,
   });
   const routines = uniqueIds(list(o.routines, routine)).map(known);
   const routineIds = new Set(routines.map((r) => r.id));
@@ -163,6 +182,7 @@ export function normalizeState(raw: unknown): AppState {
     version: 1,
     tasks,
     tags,
+    types,
     routines,
     timer: t && tasks.some((x) => x.id === t.taskId) ? t : null,
     deleted: tombstones(o.deleted),

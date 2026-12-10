@@ -10,6 +10,7 @@ function routine(repeat: Repeat, extra: Partial<Routine> = {}): Routine {
     title: 'Gym',
     notes: '',
     tagIds: [],
+    typeId: null,
     repeat,
     startDate: '2026-12-01',
     start: null,

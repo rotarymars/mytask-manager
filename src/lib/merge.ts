@@ -38,6 +38,7 @@ export function mergeStates(local: AppState, incoming: AppState): AppState {
     skips: [...new Set([...a.skips, ...b.skips])].sort(),
   }));
   const tags = mergeLists(local.tags, incoming.tags, deleted);
+  const types = mergeLists(local.types, incoming.types, deleted);
 
-  return normalizeState({ ...local, tasks, routines, tags, deleted });
+  return normalizeState({ ...local, tasks, routines, tags, types, deleted });
 }

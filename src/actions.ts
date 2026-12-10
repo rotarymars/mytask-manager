@@ -1,9 +1,10 @@
 import { getState, setState } from './store';
-import type { AppState, Routine, Settings, Tag, Task } from './types';
+import type { AppState, Routine, Settings, Tag, Task, TaskType } from './types';
 import { uid } from './lib/id';
 import { nextColor } from './lib/colors';
 import { makeOccurrence, parseOccurrenceId } from './lib/routines';
 import { todayKey } from './lib/dates';
+import { findType } from './lib/taskTypes';
 
 const touch = <T extends { updatedAt: number }>(x: T): T => ({ ...x, updatedAt: Date.now() });
 
@@ -34,6 +35,7 @@ export function addTask(fields: Partial<Task> & { title: string }) {
     id: uid(),
     notes: '',
     tagIds: [],
+    typeId: null,
     date: null,
     start: null,
     end: null,
@@ -149,12 +151,40 @@ export function deleteTag(id: string) {
   }));
 }
 
+export function addType(name: string) {
+  const id = uid();
+  setState((s) => ({ ...s, types: [...s.types, { id, name, updatedAt: Date.now() }] }));
+  return id;
+}
+
+export function ensureType(name: string) {
+  const existing = findType(getState().types, name);
+  return existing ? existing.id : addType(name.trim());
+}
+
+export function updateType(id: string, patch: Partial<TaskType>) {
+  setState((s) => ({ ...s, types: s.types.map((t) => (t.id === id ? touch({ ...t, ...patch }) : t)) }));
+}
+
+export function deleteType(id: string) {
+  const strip = <T extends { typeId: string | null; updatedAt: number }>(x: T): T =>
+    x.typeId === id ? touch({ ...x, typeId: null }) : x;
+  setState((s) => ({
+    ...s,
+    types: s.types.filter((t) => t.id !== id),
+    tasks: s.tasks.map(strip),
+    routines: s.routines.map(strip),
+    deleted: tombstone(s, id),
+  }));
+}
+
 export function addRoutine(fields: Partial<Routine> & { title: string }) {
   const now = Date.now();
   const routine: Routine = {
     id: uid(),
     notes: '',
     tagIds: [],
+    typeId: null,
     repeat: { type: 'daily', interval: 1 },
     startDate: todayKey(),
     start: null,
