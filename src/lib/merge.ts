@@ -1,5 +1,6 @@
 import type { AppState, Comment, Session } from '../types';
 import { normalizeState } from './normalize';
+import { loggedAt, sessionKey } from './timers';
 
 type Entity = { id: string; updatedAt: number };
 
@@ -20,9 +21,17 @@ function mergeLists<T extends Entity>(
   return [...byId.values()].filter((item) => !(deleted[item.id] >= item.updatedAt));
 }
 
-function mergeSessions(a: Session[], b: Session[]) {
-  const seen = new Set(a.map((s) => `${s.start}-${s.end}`));
-  return [...a, ...b.filter((s) => !seen.has(`${s.start}-${s.end}`))].sort((x, y) => x.start - y.start);
+function mergeSessions(taskId: string, a: Session[], b: Session[], deleted: Record<string, number>) {
+  const byKey = new Map<string, Session>();
+  for (const s of [...a, ...b]) {
+    const key = sessionKey(taskId, s);
+    const seen = byKey.get(key);
+    if (!seen || loggedAt(s) > loggedAt(seen)) byKey.set(key, s);
+  }
+  return [...byKey.entries()]
+    .filter(([key, s]) => !(deleted[key] >= loggedAt(s)))
+    .map(([, s]) => s)
+    .sort((x, y) => x.start - y.start);
 }
 
 function mergeComments(a: Comment[], b: Comment[], deleted: Record<string, number>) {
@@ -38,7 +47,7 @@ export function mergeStates(local: AppState, incoming: AppState): AppState {
 
   const tasks = mergeLists(local.tasks, incoming.tasks, deleted, (a, b) => ({
     ...newer(a, b),
-    sessions: mergeSessions(a.sessions, b.sessions),
+    sessions: mergeSessions(a.id, a.sessions, b.sessions, deleted),
     comments: mergeComments(a.comments, b.comments, deleted),
   }));
   const routines = mergeLists(local.routines, incoming.routines, deleted, (a, b) => ({

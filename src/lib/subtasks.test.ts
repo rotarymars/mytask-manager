@@ -84,7 +84,7 @@ describe('finishing as planned', () => {
 
   it('logs the planned time when the task is checked off', () => {
     const [done] = setDone([lecture], 'lecture', true, at);
-    expect(done.sessions).toEqual([slot]);
+    expect(done.sessions).toEqual([{ ...slot, at }]);
   });
 
   it('keeps time that was already tracked instead', () => {
@@ -98,7 +98,7 @@ describe('finishing as planned', () => {
 
   it('logs sub-tasks finished along with their parent', () => {
     const tasks = [makeTask({ id: 'day' }), { ...lecture, parentId: 'day' }];
-    expect(setDone(tasks, 'day', true, at).map((t) => t.sessions)).toEqual([[], [slot]]);
+    expect(setDone(tasks, 'day', true, at).map((t) => t.sessions)).toEqual([[], [{ ...slot, at }]]);
   });
 
   it('takes the logged time back off when the task is reopened', () => {

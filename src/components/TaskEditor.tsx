@@ -136,7 +136,7 @@ export function TaskEditor({ target }: { target: EditTarget }) {
   function addTime() {
     if (!extraMinutes) return;
     const end = existing?.doneAt ?? Date.now();
-    change('sessions', [...draft.sessions, { start: end - extraMinutes * 60_000, end }]);
+    change('sessions', [...draft.sessions, { start: end - extraMinutes * 60_000, end, at: Date.now() }]);
     setExtra('');
   }
 

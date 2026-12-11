@@ -35,6 +35,7 @@ export interface ModeDay {
 export interface Session {
   start: number;
   end: number;
+  at?: number;
 }
 
 export interface Comment {

@@ -3,11 +3,25 @@ import { atMinute, formatClock, formatDuration } from './dates';
 
 export const MIN_SESSION = 15_000;
 
+export const sessionKey = (taskId: string, s: Session) => `${taskId}@${s.start}-${s.end}`;
+
+export const loggedAt = (s: Session) => s.at ?? s.end;
+
+export function removedSessions(before: Task[], after: Task[]): string[] {
+  const old = new Map(before.map((t) => [t.id, t.sessions]));
+  return after.flatMap((t) => {
+    const prev = old.get(t.id);
+    if (!prev || prev === t.sessions) return [];
+    const kept = new Set(t.sessions.map((s) => sessionKey(t.id, s)));
+    return prev.map((s) => sessionKey(t.id, s)).filter((key) => !kept.has(key));
+  });
+}
+
 export function plannedSession(task: Task, at: number): Session | null {
   if (task.date && task.start !== null && task.end !== null) {
-    return { start: atMinute(task.date, task.start), end: atMinute(task.date, task.end) };
+    return { start: atMinute(task.date, task.start), end: atMinute(task.date, task.end), at };
   }
-  return task.estimate && task.estimate > 0 ? { start: at - task.estimate * 60_000, end: at } : null;
+  return task.estimate && task.estimate > 0 ? { start: at - task.estimate * 60_000, end: at, at } : null;
 }
 
 export function describePlan(plan: Pick<Task, 'start' | 'end' | 'estimate'>) {

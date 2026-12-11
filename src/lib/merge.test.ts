@@ -52,6 +52,26 @@ describe('mergeStates', () => {
     expect(mergeStates(state({ tasks: [incoming] }), state({ tasks: [local] })).tasks[0].title).toBe('New');
   });
 
+  it("doesn't bring back time entries that were removed on one side", () => {
+    const kept = { start: 5, end: 9 };
+    const removed = { start: 1, end: 2, at: 3 };
+    const local = makeTask({ id: 'a', updatedAt: 30, sessions: [kept] });
+    const incoming = makeTask({ id: 'a', updatedAt: 20, sessions: [removed, kept] });
+    const merged = mergeStates(state({ tasks: [local], deleted: { 'a@1-2': 25 } }), state({ tasks: [incoming] }));
+    expect(merged.tasks[0].sessions).toEqual([kept]);
+    expect(
+      mergeStates(state({ tasks: [incoming] }), state({ tasks: [local], deleted: { 'a@1-2': 25 } })).tasks[0].sessions,
+    ).toEqual([kept]);
+  });
+
+  it('keeps an entry that was logged again after it was removed', () => {
+    const again = { start: 1, end: 2, at: 40 };
+    const local = makeTask({ id: 'a', updatedAt: 40, sessions: [again] });
+    const incoming = makeTask({ id: 'a', updatedAt: 20, sessions: [{ start: 1, end: 2, at: 3 }] });
+    const merged = mergeStates(state({ tasks: [local], deleted: { 'a@1-2': 25 } }), state({ tasks: [incoming] }));
+    expect(merged.tasks[0].sessions).toEqual([again]);
+  });
+
   it('keeps comments from both sides unless one was deleted', () => {
     const local = makeTask({ id: 'a', updatedAt: 30, comments: [{ id: 'c1', text: 'Started', at: 10 }] });
     const incoming = makeTask({

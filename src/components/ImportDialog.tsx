@@ -41,8 +41,9 @@ export function ImportDialog({ backup, current, onMerge, onReplace, onCancel }: 
         </dl>
         <ul className="choices">
           <li>
-            <strong>Merge</strong> keeps everything from both sides. When a task was changed in both places, the newer
-            change wins, and tracked time from both is kept. Use this when you move between devices.
+            <strong>Merge</strong> keeps everything from both sides except what you deleted, including removed time
+            entries. When a task was changed in both places, the newer change wins, and tracked time from both is kept.
+            Use this when you move between devices.
           </li>
           <li>
             <strong>Replace</strong> removes what's in this browser now and loads only the backup.

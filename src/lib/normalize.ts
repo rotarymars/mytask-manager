@@ -83,7 +83,9 @@ function session(v: unknown): Session | null {
   if (!isObj(v)) return null;
   const start = num(v.start);
   const end = num(v.end);
-  return start !== null && end !== null && end > start ? { start, end } : null;
+  if (start === null || end === null || end <= start) return null;
+  const at = num(v.at);
+  return at === null ? { start, end } : { start, end, at };
 }
 
 function comment(v: unknown): Comment | null {

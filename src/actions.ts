@@ -7,7 +7,7 @@ import { todayKey } from './lib/dates';
 import { findType } from './lib/taskTypes';
 import { paint, paintOverrides, sameSpans, tidy } from './lib/modes';
 import { descendants, followDate, setDone } from './lib/subtasks';
-import { stopTimers } from './lib/timers';
+import { removedSessions, stopTimers } from './lib/timers';
 
 const touch = <T extends { updatedAt: number }>(x: T): T => ({ ...x, updatedAt: Date.now() });
 
@@ -17,6 +17,11 @@ function tombstone(s: AppState, ...ids: string[]): Record<string, number> {
   const now = Date.now();
   const kept = Object.entries(s.deleted).filter(([, at]) => now - at < KEEP_DELETED);
   return Object.fromEntries([...kept, ...ids.map((id) => [id, now])]);
+}
+
+function forgetSessions(before: AppState, after: AppState): AppState {
+  const gone = removedSessions(before.tasks, after.tasks);
+  return gone.length ? { ...after, deleted: tombstone(after, ...gone) } : after;
 }
 
 function materialize(s: AppState, id: string): AppState {
@@ -90,7 +95,7 @@ function patchTask(s: AppState, id: string, patch: Partial<Task>): AppState {
 }
 
 export function updateTask(id: string, patch: Partial<Task>) {
-  setState((s) => patchTask(s, id, patch));
+  setState((s) => forgetSessions(s, patchTask(s, id, patch)));
 }
 
 export function scheduleTask(id: string, date: string, start: number, end: number) {
@@ -122,7 +127,7 @@ export function toggleDone(id: string) {
       const closing = new Set([id, ...descendants(next.tasks, id).map((t) => t.id)]);
       next = stopTimers(next, (taskId) => closing.has(taskId), at);
     }
-    return { ...next, tasks: setDone(next.tasks, id, !task.done, at) };
+    return forgetSessions(s, { ...next, tasks: setDone(next.tasks, id, !task.done, at) });
   });
 }
 
@@ -147,7 +152,7 @@ export function deleteTask(id: string) {
 }
 
 export function logSession(id: string, session: Session) {
-  setState((s) => mapTask(s, id, (t) => ({ ...t, sessions: [...t.sessions, session] })));
+  setState((s) => mapTask(s, id, (t) => ({ ...t, sessions: [...t.sessions, { ...session, at: Date.now() }] })));
 }
 
 export function logTime(id: string, minutes: number, end = Date.now()) {

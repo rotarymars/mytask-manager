@@ -49,6 +49,8 @@ describe('normalizeState', () => {
           sessions: [
             { start: 5, end: 1 },
             { start: 1, end: 5 },
+            { start: 6, end: 8, at: 9 },
+            { start: 10, end: 12, at: 'later' },
           ],
         },
         { title: 'No id' },
@@ -63,7 +65,12 @@ describe('normalizeState', () => {
       end: null,
       done: false,
     });
-    expect(state.tasks[1]).toMatchObject({ date: null, deadline: null, start: null, sessions: [{ start: 1, end: 5 }] });
+    expect(state.tasks[1]).toMatchObject({ date: null, deadline: null, start: null });
+    expect(state.tasks[1].sessions).toEqual([
+      { start: 1, end: 5 },
+      { start: 6, end: 8, at: 9 },
+      { start: 10, end: 12 },
+    ]);
   });
 
   it('fixes up repeat rules', () => {

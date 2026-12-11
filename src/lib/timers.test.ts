@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { makeTask } from '../test/factories';
 import { emptyState } from './normalize';
-import { describePlan, plannedSession, stopTimers } from './timers';
+import { describePlan, plannedSession, removedSessions, stopTimers } from './timers';
 
 const MIN = 60_000;
 
@@ -42,11 +42,12 @@ describe('plannedSession', () => {
     expect(plannedSession(task, at)).toEqual({
       start: new Date(2026, 11, 11, 9, 0).getTime(),
       end: new Date(2026, 11, 11, 10, 30).getTime(),
+      at,
     });
   });
 
   it('falls back to the estimate, ending when the task is checked off', () => {
-    expect(plannedSession(makeTask({ estimate: 45 }), at)).toEqual({ start: at - 45 * MIN, end: at });
+    expect(plannedSession(makeTask({ estimate: 45 }), at)).toEqual({ start: at - 45 * MIN, end: at, at });
   });
 
   it('says what it would log', () => {
@@ -58,5 +59,23 @@ describe('plannedSession', () => {
   it('has nothing to log without a reserved time or an estimate', () => {
     expect(plannedSession(makeTask(), at)).toBeNull();
     expect(plannedSession(makeTask({ estimate: 0 }), at)).toBeNull();
+  });
+});
+
+describe('removedSessions', () => {
+  it('names the time entries that are gone from a task', () => {
+    const before = [
+      makeTask({
+        id: 'a',
+        sessions: [
+          { start: 1, end: 2 },
+          { start: 5, end: 9 },
+        ],
+      }),
+      makeTask({ id: 'b', sessions: [{ start: 3, end: 4 }] }),
+    ];
+    const after = [{ ...before[0], sessions: [{ start: 5, end: 9, at: 20 }] }, before[1]];
+    expect(removedSessions(before, after)).toEqual(['a@1-2']);
+    expect(removedSessions(before, before)).toEqual([]);
   });
 });
