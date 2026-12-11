@@ -18,6 +18,7 @@ import {
 import { useNow } from '../hooks/useNow';
 import { trackedMs, typicalMinutes } from '../lib/stats';
 import { describePlan } from '../lib/timers';
+import { endIsByHand, withEnd, withEstimate, withStart } from '../lib/reserve';
 import { ancestors, descendants } from '../lib/subtasks';
 import { parseQuickAdd } from '../lib/quickAdd';
 import { typeName } from '../lib/taskTypes';
@@ -43,6 +44,7 @@ interface Draft {
   start: string;
   end: string;
   estimate: string;
+  endByHand: boolean;
   asPlanned: boolean;
   sessions: Session[];
 }
@@ -60,6 +62,7 @@ function toDraft(t: Partial<Task>): Draft {
     start: t.start != null ? formatClock(t.start) : '',
     end: t.end != null ? formatClock(t.end) : '',
     estimate: t.estimate ? formatDuration(t.estimate) : '',
+    endByHand: endIsByHand(t.start ?? null, t.end ?? null, t.estimate ?? null),
     asPlanned: t.asPlanned ?? false,
     sessions: t.sessions ?? [],
   };
@@ -280,7 +283,7 @@ export function TaskEditor({ target }: { target: EditTarget }) {
             <span>Estimate</span>
             <input
               value={draft.estimate}
-              onChange={(e) => change('estimate', e.target.value)}
+              onChange={(e) => setDraft((d) => withEstimate(d, e.target.value))}
               placeholder="e.g. 45m"
               aria-invalid={estimateInvalid}
             />
@@ -297,7 +300,7 @@ export function TaskEditor({ target }: { target: EditTarget }) {
               <button
                 type="button"
                 className="link-btn"
-                onClick={() => change('estimate', formatDuration(typical.avg))}
+                onClick={() => setDraft((d) => withEstimate(d, formatDuration(typical.avg)))}
               >
                 Use as estimate
               </button>
@@ -311,7 +314,7 @@ export function TaskEditor({ target }: { target: EditTarget }) {
               type="time"
               step={300}
               value={draft.start}
-              onChange={(e) => change('start', e.target.value)}
+              onChange={(e) => setDraft((d) => withStart(d, e.target.value))}
               disabled={!draft.date}
             />
           </label>
@@ -321,7 +324,7 @@ export function TaskEditor({ target }: { target: EditTarget }) {
               type="time"
               step={300}
               value={draft.end}
-              onChange={(e) => change('end', e.target.value)}
+              onChange={(e) => setDraft((d) => withEnd(d, e.target.value))}
               disabled={!draft.date}
               aria-invalid={timeInvalid}
             />
@@ -336,7 +339,13 @@ export function TaskEditor({ target }: { target: EditTarget }) {
             start={start}
             deadline={draft.deadline}
             onPick={(slot) =>
-              setDraft((d) => ({ ...d, date: slot.date, start: formatClock(slot.start), end: formatClock(slot.end) }))
+              setDraft((d) => ({
+                ...d,
+                date: slot.date,
+                start: formatClock(slot.start),
+                end: formatClock(slot.end),
+                endByHand: false,
+              }))
             }
           />
         )}

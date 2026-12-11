@@ -14,6 +14,7 @@ import {
 } from '../lib/dates';
 import { WEEKDAYS, describeRepeat, nextOccurrence } from '../lib/routines';
 import { describePlan } from '../lib/timers';
+import { endIsByHand, withEnd, withEstimate, withStart } from '../lib/reserve';
 import { Modal } from './Modal';
 import { TagPicker } from './TagPicker';
 import { TypePicker } from './TypePicker';
@@ -34,6 +35,7 @@ interface Draft {
   start: string;
   end: string;
   estimate: string;
+  endByHand: boolean;
   asPlanned: boolean;
   active: boolean;
 }
@@ -54,6 +56,7 @@ function toDraft(r?: Routine): Draft {
     start: r?.start != null ? formatClock(r.start) : '',
     end: r?.end != null ? formatClock(r.end) : '',
     estimate: r?.estimate ? formatDuration(r.estimate) : '',
+    endByHand: endIsByHand(r?.start ?? null, r?.end ?? null, r?.estimate ?? null),
     asPlanned: r?.asPlanned ?? false,
     active: r?.active ?? true,
   };
@@ -225,7 +228,7 @@ export function RoutineEditor({ id }: { id: string }) {
             <span>Estimate</span>
             <input
               value={draft.estimate}
-              onChange={(e) => change('estimate', e.target.value)}
+              onChange={(e) => setDraft((d) => withEstimate(d, e.target.value))}
               placeholder="e.g. 30m"
               aria-invalid={estimateInvalid}
             />
@@ -234,7 +237,12 @@ export function RoutineEditor({ id }: { id: string }) {
         <div className="field-row">
           <label className="field">
             <span>Reserve from</span>
-            <input type="time" step={300} value={draft.start} onChange={(e) => change('start', e.target.value)} />
+            <input
+              type="time"
+              step={300}
+              value={draft.start}
+              onChange={(e) => setDraft((d) => withStart(d, e.target.value))}
+            />
           </label>
           <label className="field">
             <span>Until</span>
@@ -242,7 +250,7 @@ export function RoutineEditor({ id }: { id: string }) {
               type="time"
               step={300}
               value={draft.end}
-              onChange={(e) => change('end', e.target.value)}
+              onChange={(e) => setDraft((d) => withEnd(d, e.target.value))}
               aria-invalid={timeInvalid}
             />
           </label>
