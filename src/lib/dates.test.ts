@@ -6,6 +6,7 @@ import {
   daysBetween,
   formatClock,
   formatDuration,
+  formatDayAt,
   formatDue,
   formatElapsed,
   isDateKey,
@@ -92,6 +93,15 @@ describe('date keys', () => {
     expect(isDateKey('2027-02-29')).toBe(false);
     expect(isDateKey('2026-2-01')).toBe(false);
     expect(isDateKey(20261210)).toBe(false);
+  });
+});
+
+describe('formatDayAt', () => {
+  it('says on which day and at what time something happened', () => {
+    const today = '2026-12-11';
+    expect(formatDayAt(new Date(2026, 11, 11, 10, 32).getTime(), today)).toBe('today at 10:32');
+    expect(formatDayAt(new Date(2026, 11, 10, 18, 5).getTime(), today)).toBe('yesterday at 18:05');
+    expect(formatDayAt(new Date(2026, 11, 2, 9, 0).getTime(), today)).toBe('Dec 2 at 09:00');
   });
 });
 

@@ -1899,6 +1899,14 @@ mark {
   background: var(--paper);
 }
 
+.editor-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  font-size: 0.9rem;
+}
+
 .editor-path {
   display: flex;
   flex-wrap: wrap;

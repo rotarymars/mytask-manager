@@ -2,12 +2,22 @@ import { Fragment, useMemo, useState } from 'react';
 import { ChevronRight, X } from 'lucide-react';
 import type { Session, Task } from '../types';
 import { useAppState } from '../store';
-import { closeEditor, openRoutine, openTask, type EditTarget } from '../ui';
+import { askDuration, closeEditor, openRoutine, openTask, type EditTarget } from '../ui';
 import { findTask } from '../lib/routines';
-import { addComment, addSubtask, addTask, deleteTask, ensureTags, ensureType, updateTask } from '../actions';
+import {
+  addComment,
+  addSubtask,
+  addTask,
+  deleteTask,
+  ensureTags,
+  ensureType,
+  toggleDone,
+  updateTask,
+} from '../actions';
 import {
   formatClock,
   formatClockTime,
+  formatDayAt,
   formatDuration,
   formatElapsed,
   formatTracked,
@@ -34,6 +44,7 @@ import { AsPlannedField } from './AsPlannedField';
 
 interface Draft {
   title: string;
+  done: boolean;
   parentId: string | null;
   notes: string;
   tagIds: string[];
@@ -52,6 +63,7 @@ interface Draft {
 function toDraft(t: Partial<Task>): Draft {
   return {
     title: t.title ?? '',
+    done: t.done ?? false,
     parentId: t.parentId ?? null,
     notes: t.notes ?? '',
     tagIds: t.tagIds ?? [],
@@ -88,6 +100,7 @@ export function TaskEditor({ target }: { target: EditTarget }) {
   let end = draft.date ? parseClock(draft.end) : null;
   if (start !== null && end === null) end = Math.min(start + (estimate || 30), 24 * 60);
   const timeInvalid = start !== null && end !== null && end <= start;
+  const plan = timeInvalid ? null : describePlan({ start, end: start !== null ? end : null, estimate });
 
   function change<K extends keyof Draft>(key: K, value: Draft[K]) {
     setDraft((d) => ({ ...d, [key]: value }));
@@ -150,9 +163,9 @@ export function TaskEditor({ target }: { target: EditTarget }) {
     setSubtask('');
   }
 
-  function persist() {
+  function persist(): string | null {
     const title = draft.title.trim();
-    if (!title || estimateInvalid || timeInvalid) return false;
+    if (!title || estimateInvalid || timeInvalid) return null;
     const fields = {
       title,
       parentId: parentTask ? parentTask.id : null,
@@ -168,23 +181,30 @@ export function TaskEditor({ target }: { target: EditTarget }) {
       asPlanned: draft.asPlanned,
       sessions: draft.sessions,
     };
-    if (existing) {
-      updateTask(existing.id, fields);
-      postComment();
-      postSubtask();
-    } else {
-      addTask(fields);
+    if (!existing) {
+      const id = addTask(fields);
+      if (draft.done) toggleDone(id);
+      return id;
     }
-    return true;
+    updateTask(existing.id, fields);
+    postComment();
+    postSubtask();
+    if (draft.done !== existing.done) toggleDone(existing.id);
+    return existing.id;
   }
 
   function save(e?: React.FormEvent) {
     e?.preventDefault();
-    if (persist()) closeEditor();
+    const id = persist();
+    if (id === null) return;
+    closeEditor();
+    const finished = draft.done && !existing?.done;
+    const untracked = trackedTotal === 0 && !timer && !(draft.asPlanned && plan);
+    if (finished && untracked && state.settings.askDuration) askDuration(id);
   }
 
   function goTo(id: string) {
-    if (persist()) openTask(id);
+    if (persist() !== null) openTask(id);
   }
 
   function remove() {
@@ -220,6 +240,24 @@ export function TaskEditor({ target }: { target: EditTarget }) {
           aria-label="Task name"
           autoFocus
         />
+        <div className="editor-status">
+          <div className="segmented" role="radiogroup" aria-label="Status">
+            {[false, true].map((done) => (
+              <button
+                key={String(done)}
+                type="button"
+                role="radio"
+                aria-checked={draft.done === done}
+                onClick={() => change('done', done)}
+              >
+                {done ? 'Done' : 'To do'}
+              </button>
+            ))}
+          </div>
+          {draft.done && existing?.done && existing.doneAt !== null && (
+            <span className="muted">Finished {formatDayAt(existing.doneAt)}</span>
+          )}
+        </div>
         <textarea
           className="editor-notes"
           value={draft.notes}
@@ -351,11 +389,7 @@ export function TaskEditor({ target }: { target: EditTarget }) {
         )}
         {!draft.date && draft.modeIds.length === 0 && <p className="hint">Pick a day to reserve time for this task.</p>}
         {timeInvalid && <p className="hint is-error">The end time has to be after the start.</p>}
-        <AsPlannedField
-          checked={draft.asPlanned}
-          plan={timeInvalid ? null : describePlan({ start, end: start !== null ? end : null, estimate })}
-          onChange={(on) => change('asPlanned', on)}
-        />
+        <AsPlannedField checked={draft.asPlanned} plan={plan} onChange={(on) => change('asPlanned', on)} />
         <section className="time-spent">
           <h3>
             Time spent <span>{formatTracked(trackedTotal)}</span>

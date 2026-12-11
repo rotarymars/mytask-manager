@@ -107,6 +107,12 @@ export function formatShort(key: DateKey) {
   return shortFmt.format(parseKey(key));
 }
 
+export function formatDayAt(ts: number, today = todayKey()) {
+  const day = toKey(new Date(ts));
+  const label = day === today ? 'today' : day === addDays(today, -1) ? 'yesterday' : formatShort(day);
+  return `${label} at ${formatClockTime(ts)}`;
+}
+
 const weekdayShortFmt = new Intl.DateTimeFormat('en-US', { weekday: 'short' });
 
 export function formatDue(key: DateKey, today: DateKey) {
