@@ -1,5 +1,5 @@
 import { getState, setState } from './store';
-import type { AppState, DateKey, ModeDay, Routine, Settings, Tag, Task, TaskType, TimeMode } from './types';
+import type { AppState, DateKey, ModeDay, Routine, Session, Settings, Tag, Task, TaskType, TimeMode } from './types';
 import { uid } from './lib/id';
 import { nextColor } from './lib/colors';
 import { findTask, makeOccurrence, parseOccurrenceId } from './lib/routines';
@@ -146,8 +146,12 @@ export function deleteTask(id: string) {
   });
 }
 
+export function logSession(id: string, session: Session) {
+  setState((s) => mapTask(s, id, (t) => ({ ...t, sessions: [...t.sessions, session] })));
+}
+
 export function logTime(id: string, minutes: number, end = Date.now()) {
-  setState((s) => mapTask(s, id, (t) => ({ ...t, sessions: [...t.sessions, { start: end - minutes * 60_000, end }] })));
+  logSession(id, { start: end - minutes * 60_000, end });
 }
 
 export function startTimer(id: string) {
