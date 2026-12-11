@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { makeTask } from '../test/factories';
 import { emptyState } from './normalize';
-import { plannedSession, stopTimers } from './timers';
+import { describePlan, plannedSession, stopTimers } from './timers';
 
 const MIN = 60_000;
 
@@ -47,6 +47,12 @@ describe('plannedSession', () => {
 
   it('falls back to the estimate, ending when the task is checked off', () => {
     expect(plannedSession(makeTask({ estimate: 45 }), at)).toEqual({ start: at - 45 * MIN, end: at });
+  });
+
+  it('says what it would log', () => {
+    expect(describePlan({ start: 540, end: 630, estimate: 60 })).toBe('09:00–10:30');
+    expect(describePlan({ start: null, end: null, estimate: 45 })).toBe('45m');
+    expect(describePlan({ start: null, end: null, estimate: null })).toBeNull();
   });
 
   it('has nothing to log without a reserved time or an estimate', () => {

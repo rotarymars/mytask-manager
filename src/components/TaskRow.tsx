@@ -13,6 +13,7 @@ import {
   todayKey,
 } from '../lib/dates';
 import { trackedMs } from '../lib/stats';
+import { describePlan } from '../lib/timers';
 import { progress } from '../lib/subtasks';
 import { useAppState } from '../store';
 import { useNow } from '../hooks/useNow';
@@ -41,6 +42,7 @@ export function TaskRow({ task, showDate, depth = 0, under, fold, match }: Props
   const due = !task.done && task.deadline ? task.deadline : null;
   const sub = progress(tasks, task.id);
   const parent = depth === 0 && task.parentId ? tasks.find((t) => t.id === task.parentId) : undefined;
+  const plan = !task.done && task.asPlanned && tracked === 0 ? describePlan(task) : null;
 
   let meta = '';
   if (running) meta = formatElapsed(tracked);
@@ -61,15 +63,15 @@ export function TaskRow({ task, showDate, depth = 0, under, fold, match }: Props
         dnd.taskId = null;
       }}
     >
-      <label className="check">
+      <label className="check" title={plan ? `Logs ${plan} when checked off` : undefined}>
         <input
           type="checkbox"
           checked={task.done}
           onChange={() => {
             toggleDone(task.id);
-            if (!task.done && tracked === 0 && settings.askDuration) askDuration(task.id);
+            if (!task.done && tracked === 0 && !plan && settings.askDuration) askDuration(task.id);
           }}
-          aria-label={task.done ? 'Mark as not done' : 'Mark as done'}
+          aria-label={task.done ? 'Mark as not done' : plan ? `Mark as done and log ${plan}` : 'Mark as done'}
         />
       </label>
       <button className="task-title" onClick={() => openTask(task.id)}>

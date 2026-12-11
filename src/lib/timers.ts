@@ -1,5 +1,5 @@
 import type { AppState, Session, Task } from '../types';
-import { atMinute } from './dates';
+import { atMinute, formatClock, formatDuration } from './dates';
 
 export const MIN_SESSION = 15_000;
 
@@ -8,6 +8,11 @@ export function plannedSession(task: Task, at: number): Session | null {
     return { start: atMinute(task.date, task.start), end: atMinute(task.date, task.end) };
   }
   return task.estimate && task.estimate > 0 ? { start: at - task.estimate * 60_000, end: at } : null;
+}
+
+export function describePlan(plan: Pick<Task, 'start' | 'end' | 'estimate'>) {
+  if (plan.start !== null && plan.end !== null) return `${formatClock(plan.start)}–${formatClock(plan.end)}`;
+  return plan.estimate && plan.estimate > 0 ? formatDuration(plan.estimate) : null;
 }
 
 export function stopTimers(s: AppState, stop: (taskId: string) => boolean, now: number): AppState {

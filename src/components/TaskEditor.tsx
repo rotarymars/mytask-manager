@@ -17,6 +17,7 @@ import {
 } from '../lib/dates';
 import { useNow } from '../hooks/useNow';
 import { trackedMs, typicalMinutes } from '../lib/stats';
+import { describePlan } from '../lib/timers';
 import { ancestors, descendants } from '../lib/subtasks';
 import { parseQuickAdd } from '../lib/quickAdd';
 import { typeName } from '../lib/taskTypes';
@@ -28,6 +29,7 @@ import { FreeSlots } from './FreeSlots';
 import { TaskComments } from './TaskComments';
 import { TaskSubtasks } from './TaskSubtasks';
 import { ParentPicker } from './ParentPicker';
+import { AsPlannedField } from './AsPlannedField';
 
 interface Draft {
   title: string;
@@ -41,6 +43,7 @@ interface Draft {
   start: string;
   end: string;
   estimate: string;
+  asPlanned: boolean;
   sessions: Session[];
 }
 
@@ -57,6 +60,7 @@ function toDraft(t: Partial<Task>): Draft {
     start: t.start != null ? formatClock(t.start) : '',
     end: t.end != null ? formatClock(t.end) : '',
     estimate: t.estimate ? formatDuration(t.estimate) : '',
+    asPlanned: t.asPlanned ?? false,
     sessions: t.sessions ?? [],
   };
 }
@@ -158,6 +162,7 @@ export function TaskEditor({ target }: { target: EditTarget }) {
       start: start !== null ? start : null,
       end: start !== null ? end : null,
       estimate: estimate || null,
+      asPlanned: draft.asPlanned,
       sessions: draft.sessions,
     };
     if (existing) {
@@ -337,6 +342,11 @@ export function TaskEditor({ target }: { target: EditTarget }) {
         )}
         {!draft.date && draft.modeIds.length === 0 && <p className="hint">Pick a day to reserve time for this task.</p>}
         {timeInvalid && <p className="hint is-error">The end time has to be after the start.</p>}
+        <AsPlannedField
+          checked={draft.asPlanned}
+          plan={timeInvalid ? null : describePlan({ start, end: start !== null ? end : null, estimate })}
+          onChange={(on) => change('asPlanned', on)}
+        />
         <section className="time-spent">
           <h3>
             Time spent <span>{formatTracked(trackedTotal)}</span>

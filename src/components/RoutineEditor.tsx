@@ -13,10 +13,12 @@ import {
   todayKey,
 } from '../lib/dates';
 import { WEEKDAYS, describeRepeat, nextOccurrence } from '../lib/routines';
+import { describePlan } from '../lib/timers';
 import { Modal } from './Modal';
 import { TagPicker } from './TagPicker';
 import { TypePicker } from './TypePicker';
 import { ModePicker } from './ModePicker';
+import { AsPlannedField } from './AsPlannedField';
 
 interface Draft {
   title: string;
@@ -32,6 +34,7 @@ interface Draft {
   start: string;
   end: string;
   estimate: string;
+  asPlanned: boolean;
   active: boolean;
 }
 
@@ -51,6 +54,7 @@ function toDraft(r?: Routine): Draft {
     start: r?.start != null ? formatClock(r.start) : '',
     end: r?.end != null ? formatClock(r.end) : '',
     estimate: r?.estimate ? formatDuration(r.estimate) : '',
+    asPlanned: r?.asPlanned ?? false,
     active: r?.active ?? true,
   };
 }
@@ -110,6 +114,7 @@ export function RoutineEditor({ id }: { id: string }) {
       start,
       end: start !== null ? end : null,
       estimate: estimate || null,
+      asPlanned: draft.asPlanned,
       active: draft.active,
     };
     if (existing) updateRoutine(existing.id, fields);
@@ -243,6 +248,11 @@ export function RoutineEditor({ id }: { id: string }) {
           </label>
         </div>
         {timeInvalid && <p className="hint is-error">The end time has to be after the start.</p>}
+        <AsPlannedField
+          checked={draft.asPlanned}
+          plan={timeInvalid ? null : describePlan({ start, end, estimate })}
+          onChange={(on) => change('asPlanned', on)}
+        />
         <textarea
           className="editor-notes"
           value={draft.notes}
@@ -253,7 +263,12 @@ export function RoutineEditor({ id }: { id: string }) {
         />
         {existing && (
           <label className="check-field">
-            <input type="checkbox" checked={draft.active} onChange={(e) => change('active', e.target.checked)} />
+            <input
+              type="checkbox"
+              className="switch"
+              checked={draft.active}
+              onChange={(e) => change('active', e.target.checked)}
+            />
             Active
           </label>
         )}
