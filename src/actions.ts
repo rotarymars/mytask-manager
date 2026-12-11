@@ -326,7 +326,20 @@ export function addRoutine(fields: Partial<Routine> & { title: string }) {
 }
 
 export function updateRoutine(id: string, patch: Partial<Routine>) {
-  setState((s) => ({ ...s, routines: s.routines.map((r) => (r.id === id ? touch({ ...r, ...patch }) : r)) }));
+  setState((s) => {
+    const before = s.routines.find((r) => r.id === id);
+    const { asPlanned } = patch;
+    const flipped = before !== undefined && asPlanned !== undefined && asPlanned !== before.asPlanned;
+    return {
+      ...s,
+      routines: s.routines.map((r) => (r.id === id ? touch({ ...r, ...patch }) : r)),
+      tasks: flipped
+        ? s.tasks.map((t) =>
+            t.routineId === id && !t.done && t.asPlanned !== asPlanned ? touch({ ...t, asPlanned }) : t,
+          )
+        : s.tasks,
+    };
+  });
 }
 
 export function deleteRoutine(id: string) {
