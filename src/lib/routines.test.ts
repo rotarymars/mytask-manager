@@ -17,6 +17,7 @@ function routine(repeat: Repeat, extra: Partial<Routine> = {}): Routine {
     start: null,
     end: null,
     estimate: null,
+    asPlanned: false,
     active: true,
     skips: [],
     createdAt: 0,
@@ -96,6 +97,16 @@ describe('tasksForDay', () => {
     const [task] = tasksForDay(state, today, today);
     expect(task).toMatchObject({ id: 'gym~2026-12-10', title: 'Gym', virtual: true });
     expect(tasksForDay(state, '2026-12-09', today)).toEqual([]);
+  });
+
+  it("passes the routine's settings on to each day", () => {
+    const r = routine({ type: 'daily', interval: 1 }, { start: 540, end: 630, asPlanned: true });
+    expect(tasksForDay(withRoutine(r), today, today)[0]).toMatchObject({
+      date: today,
+      start: 540,
+      end: 630,
+      asPlanned: true,
+    });
   });
 
   it('leaves out skipped days and paused routines', () => {

@@ -45,6 +45,7 @@ function blankTask(now: number): Omit<Task, 'title'> {
     start: null,
     end: null,
     estimate: null,
+    asPlanned: false,
     done: false,
     doneAt: null,
     sessions: [],
@@ -116,11 +117,12 @@ export function toggleDone(id: string) {
     let next = materialize(s, id);
     const task = next.tasks.find((t) => t.id === id);
     if (!task) return s;
+    const at = Date.now();
     if (!task.done) {
       const closing = new Set([id, ...descendants(next.tasks, id).map((t) => t.id)]);
-      next = stopTimers(next, (taskId) => closing.has(taskId), Date.now());
+      next = stopTimers(next, (taskId) => closing.has(taskId), at);
     }
-    return { ...next, tasks: setDone(next.tasks, id, !task.done, Date.now()) };
+    return { ...next, tasks: setDone(next.tasks, id, !task.done, at) };
   });
 }
 
@@ -308,6 +310,7 @@ export function addRoutine(fields: Partial<Routine> & { title: string }) {
     start: null,
     end: null,
     estimate: null,
+    asPlanned: false,
     active: true,
     skips: [],
     createdAt: now,

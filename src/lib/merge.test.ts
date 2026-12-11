@@ -18,6 +18,7 @@ const routine = (fields: Partial<Routine>): Routine => ({
   start: null,
   end: null,
   estimate: null,
+  asPlanned: false,
   active: true,
   skips: [],
   createdAt: 0,

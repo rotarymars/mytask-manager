@@ -61,6 +61,7 @@ const state: AppState = {
       start: null,
       end: null,
       estimate: null,
+      asPlanned: false,
       active: true,
       skips: [],
       createdAt: 0,

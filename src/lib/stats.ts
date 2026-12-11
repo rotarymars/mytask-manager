@@ -70,7 +70,7 @@ export function summarize(items: Completed[]): Summary {
   const total = values.reduce((a, b) => a + b, 0);
   const mid = Math.floor(count / 2);
   const median = count === 0 ? 0 : count % 2 ? values[mid] : (values[mid - 1] + values[mid]) / 2;
-  const withEstimate = items.filter((i) => i.task.estimate);
+  const withEstimate = items.filter((i) => i.task.estimate && !i.task.asPlanned);
   const estimateTotal = withEstimate.reduce((a, i) => a + (i.task.estimate ?? 0), 0);
   const actualTotal = withEstimate.reduce((a, i) => a + i.minutes, 0);
   return {

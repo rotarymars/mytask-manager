@@ -56,6 +56,7 @@ export interface Task {
   start: number | null;
   end: number | null;
   estimate: number | null;
+  asPlanned: boolean;
   done: boolean;
   doneAt: number | null;
   sessions: Session[];
@@ -84,6 +85,7 @@ export interface Routine {
   start: number | null;
   end: number | null;
   estimate: number | null;
+  asPlanned: boolean;
   active: boolean;
   skips: DateKey[];
   createdAt: number;

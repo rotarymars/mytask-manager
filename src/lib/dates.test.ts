@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addDays,
+  atMinute,
   byDeadline,
   daysBetween,
   formatClock,
@@ -65,6 +66,12 @@ describe('date keys', () => {
     expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
     expect(addDays('2026-03-07', 2)).toBe('2026-03-09');
     expect(addDays('2026-10-31', 2)).toBe('2026-11-02');
+  });
+
+  it('turns a time of day into a moment, also when the clocks change', () => {
+    expect(atMinute('2026-12-11', 9 * 60 + 30)).toBe(new Date(2026, 11, 11, 9, 30).getTime());
+    expect(atMinute('2026-03-08', 3 * 60) - atMinute('2026-03-08', 0)).toBe(2 * 3_600_000);
+    expect(atMinute('2026-12-11', 24 * 60)).toBe(new Date(2026, 11, 12).getTime());
   });
 
   it('counts whole days between keys', () => {

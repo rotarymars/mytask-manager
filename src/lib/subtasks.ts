@@ -1,4 +1,5 @@
-import type { DateKey, Task } from '../types';
+import type { DateKey, Session, Task } from '../types';
+import { plannedSession } from './timers';
 
 type Linked = Pick<Task, 'id' | 'parentId'>;
 
@@ -57,6 +58,19 @@ export function progress(tasks: Task[], id: string) {
   return { done: kids.filter((t) => t.done).length, total: kids.length };
 }
 
+const same = (a: Session, b: Session) => a.start === b.start && a.end === b.end;
+
+function finish(t: Task, at: number): Task {
+  const plan = t.asPlanned && t.sessions.length === 0 ? plannedSession(t, at) : null;
+  return { ...t, done: true, doneAt: at, sessions: plan ? [plan] : t.sessions, updatedAt: at };
+}
+
+function reopen(t: Task, at: number): Task {
+  const plan = t.asPlanned && t.doneAt !== null ? plannedSession(t, t.doneAt) : null;
+  const sessions = plan ? t.sessions.filter((x) => !same(x, plan)) : t.sessions;
+  return { ...t, done: false, doneAt: null, sessions, updatedAt: at };
+}
+
 export function setDone(tasks: Task[], id: string, done: boolean, at: number): Task[] {
   const task = tasks.find((t) => t.id === id);
   if (!task) return tasks;
@@ -65,9 +79,7 @@ export function setDone(tasks: Task[], id: string, done: boolean, at: number): T
       .filter((t) => (done ? !t.done : t.done && t.doneAt === task.doneAt))
       .map((t) => t.id),
   );
-  return tasks.map((t) =>
-    t.id === id || along.has(t.id) ? { ...t, done, doneAt: done ? at : null, updatedAt: at } : t,
-  );
+  return tasks.map((t) => (t.id === id || along.has(t.id) ? (done ? finish(t, at) : reopen(t, at)) : t));
 }
 
 export function followDate(tasks: Task[], id: string, from: DateKey | null, to: DateKey | null, at: number): Task[] {

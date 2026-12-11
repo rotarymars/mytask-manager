@@ -40,6 +40,15 @@ describe('summarize', () => {
     expect(s.estimateRatio).toBe(1.5);
   });
 
+  it('leaves tasks finished as planned out of the estimate check', () => {
+    const s = summarize(
+      completedWithTime([finished(30, { estimate: 20 }), finished(40, { estimate: 40, asPlanned: true })]),
+    );
+    expect(s.count).toBe(2);
+    expect(s.estimated).toBe(1);
+    expect(s.estimateRatio).toBe(1.5);
+  });
+
   it('is all zeros with nothing done', () => {
     expect(summarize([])).toMatchObject({ count: 0, avg: 0, median: 0, estimateRatio: null });
   });

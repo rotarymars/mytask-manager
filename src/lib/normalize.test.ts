@@ -164,6 +164,15 @@ describe('normalizeState', () => {
     expect(state.routines[0].modeIds).toEqual(['s']);
   });
 
+  it('only finishes things as planned when they say so', () => {
+    const state = normalizeState({
+      tasks: [{ id: 'a', asPlanned: true }, { id: 'b', asPlanned: 'yes' }, { id: 'c' }],
+      routines: [{ id: 'r', asPlanned: true }, { id: 's' }],
+    });
+    expect(state.tasks.map((t) => t.asPlanned)).toEqual([true, false, false]);
+    expect(state.routines.map((r) => r.asPlanned)).toEqual([true, false]);
+  });
+
   it('reads comments in the order they were written', () => {
     const state = normalizeState({
       tasks: [

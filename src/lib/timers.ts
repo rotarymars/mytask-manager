@@ -1,6 +1,14 @@
-import type { AppState } from '../types';
+import type { AppState, Session, Task } from '../types';
+import { atMinute } from './dates';
 
 export const MIN_SESSION = 15_000;
+
+export function plannedSession(task: Task, at: number): Session | null {
+  if (task.date && task.start !== null && task.end !== null) {
+    return { start: atMinute(task.date, task.start), end: atMinute(task.date, task.end) };
+  }
+  return task.estimate && task.estimate > 0 ? { start: at - task.estimate * 60_000, end: at } : null;
+}
 
 export function stopTimers(s: AppState, stop: (taskId: string) => boolean, now: number): AppState {
   const ending = s.timers.filter((t) => stop(t.taskId));

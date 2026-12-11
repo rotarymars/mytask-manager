@@ -84,6 +84,7 @@ export function makeOccurrence(r: Routine, date: DateKey): Task {
     start: r.start,
     end: r.end,
     estimate: r.estimate,
+    asPlanned: r.asPlanned,
     done: false,
     doneAt: null,
     sessions: [],

@@ -122,6 +122,12 @@ export function byDeadline(a: { deadline: DateKey | null }, b: { deadline: DateK
   return (a.deadline ?? '9999').localeCompare(b.deadline ?? '9999');
 }
 
+export function atMinute(key: DateKey, minute: number) {
+  const d = parseKey(key);
+  d.setMinutes(minute);
+  return d.getTime();
+}
+
 export function dayBounds(key: DateKey): [number, number] {
   const start = parseKey(key);
   const end = parseKey(addDays(key, 1));

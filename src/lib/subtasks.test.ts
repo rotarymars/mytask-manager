@@ -76,6 +76,43 @@ describe('setDone', () => {
   });
 });
 
+describe('finishing as planned', () => {
+  const MIN = 60_000;
+  const lecture = makeTask({ id: 'lecture', date: '2026-12-11', start: 540, end: 630, asPlanned: true });
+  const at = new Date(2026, 11, 11, 11, 0).getTime();
+  const slot = { start: new Date(2026, 11, 11, 9, 0).getTime(), end: new Date(2026, 11, 11, 10, 30).getTime() };
+
+  it('logs the planned time when the task is checked off', () => {
+    const [done] = setDone([lecture], 'lecture', true, at);
+    expect(done.sessions).toEqual([slot]);
+  });
+
+  it('keeps time that was already tracked instead', () => {
+    const tracked = { ...lecture, sessions: [{ start: at - 20 * MIN, end: at }] };
+    expect(setDone([tracked], 'lecture', true, at)[0].sessions).toEqual(tracked.sessions);
+  });
+
+  it('only does it for tasks that ask for it', () => {
+    expect(setDone([{ ...lecture, asPlanned: false }], 'lecture', true, at)[0].sessions).toEqual([]);
+  });
+
+  it('logs sub-tasks finished along with their parent', () => {
+    const tasks = [makeTask({ id: 'day' }), { ...lecture, parentId: 'day' }];
+    expect(setDone(tasks, 'day', true, at).map((t) => t.sessions)).toEqual([[], [slot]]);
+  });
+
+  it('takes the logged time back off when the task is reopened', () => {
+    const extra = { start: at, end: at + 10 * MIN };
+    const [done] = setDone([lecture], 'lecture', true, at);
+    const [reopened] = setDone([{ ...done, sessions: [...done.sessions, extra] }], 'lecture', false, at + 20 * MIN);
+    expect(reopened.sessions).toEqual([extra]);
+
+    const quick = makeTask({ id: 'q', estimate: 30, asPlanned: true });
+    const [back] = setDone(setDone([quick], 'q', true, at), 'q', false, at + MIN);
+    expect(back.sessions).toEqual([]);
+  });
+});
+
 describe('followDate', () => {
   it('moves the open sub-tasks that were on the same day', () => {
     const tasks = [
