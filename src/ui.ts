@@ -8,9 +8,16 @@ interface UIState {
   routine: string | null;
   asking: string | null;
   folded: string[];
+  zoom: number;
 }
 
 const FOLDED_KEY = 'mytask-manager:folded';
+const ZOOM_KEY = 'mytask-manager:timeline-zoom';
+
+export const ZOOM_MIN = 1;
+export const ZOOM_MAX = 8;
+
+export const clampZoom = (z: number) => Math.round(Math.min(Math.max(z, ZOOM_MIN), ZOOM_MAX) * 100) / 100;
 
 function loadFolded(): string[] {
   try {
@@ -21,7 +28,16 @@ function loadFolded(): string[] {
   }
 }
 
-let ui: UIState = { editing: null, routine: null, asking: null, folded: loadFolded() };
+function loadZoom(): number {
+  try {
+    const z = Number(localStorage.getItem(ZOOM_KEY));
+    return Number.isFinite(z) && z > 0 ? clampZoom(z) : ZOOM_MIN;
+  } catch {
+    return ZOOM_MIN;
+  }
+}
+
+let ui: UIState = { editing: null, routine: null, asking: null, folded: loadFolded(), zoom: loadZoom() };
 const listeners = new Set<() => void>();
 
 function set(patch: Partial<UIState>) {
@@ -56,6 +72,17 @@ export function toggleFolded(id: string) {
   set({ folded });
   try {
     localStorage.setItem(FOLDED_KEY, JSON.stringify(folded));
+  } catch {
+    return;
+  }
+}
+
+export function setZoom(z: number) {
+  const zoom = clampZoom(z);
+  if (zoom === ui.zoom) return;
+  set({ zoom });
+  try {
+    localStorage.setItem(ZOOM_KEY, String(zoom));
   } catch {
     return;
   }

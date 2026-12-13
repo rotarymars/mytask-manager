@@ -1,4 +1,54 @@
+.tl-frame {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.tl-zoom {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.1rem;
+  margin-bottom: 0.25rem;
+}
+
+.tl-zoom .icon-btn {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.tl-zoom button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.tl-zoom .icon-btn:disabled:hover {
+  background: none;
+  color: var(--pencil);
+}
+
+.tl-zoom-level {
+  min-width: 3.2rem;
+  padding: 0.2rem 0.3rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--pencil);
+  cursor: pointer;
+}
+
+.tl-zoom-level:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--paper-2);
+}
+
 .timeline {
+  flex: 1 1 auto;
+  min-height: 0;
   --hour-h: 46px;
   --strip: 0px;
   position: relative;
@@ -66,6 +116,11 @@
   color: var(--pencil);
 }
 
+.tl-hours span.is-sub {
+  font-size: 0.66rem;
+  opacity: 0.7;
+}
+
 .tl-cols {
   position: relative;
   display: flex;
@@ -87,6 +142,17 @@
   background-size:
     100% var(--hour-h),
     100% calc(var(--hour-h) / 2);
+}
+
+.timeline.is-fine .tl-day {
+  background-image:
+    linear-gradient(var(--rule) 1px, transparent 1px),
+    linear-gradient(color-mix(in srgb, var(--rule) 45%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in srgb, var(--rule) 22%, transparent) 1px, transparent 1px);
+  background-size:
+    100% var(--hour-h),
+    100% calc(var(--hour-h) / 2),
+    100% calc(var(--hour-h) / 4);
 }
 
 .tl-block {
