@@ -17,6 +17,7 @@ import { ModesPage } from './pages/ModesPage';
 import { WeekPage } from './pages/WeekPage';
 import { StatsPage } from './pages/StatsPage';
 import { TagPage } from './pages/TagPage';
+import { TagTimePage } from './pages/TagTimePage';
 import { TypePage } from './pages/TypePage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SearchPage } from './pages/SearchPage';
@@ -61,7 +62,7 @@ export default function App() {
       case 'week':
         return <WeekPage date={day} />;
       case 'stats':
-        return <StatsPage />;
+        return param === 'tags' ? <TagTimePage /> : <StatsPage />;
       case 'tags':
         return <TagPage id={param ?? ''} />;
       case 'types':

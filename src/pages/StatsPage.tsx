@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
-import type { Tag, Task } from '../types';
+import type { Tag } from '../types';
 import { useAppState } from '../store';
 import { formatDuration, formatTracked } from '../lib/dates';
-import { completedWithTime, describeEstimate, groupBy, summarize, trackedBetween, trackedByGroup } from '../lib/stats';
-import { tagStyle } from '../lib/colors';
+import { completedWithTime, describeEstimate, groupBy, summarize, trackedBetween } from '../lib/stats';
+import { timeByTag, type TagTime as TagTimeData } from '../lib/tagTime';
 import { StatsTable, type Row } from '../components/StatsTable';
+import { TagTimeTable } from '../components/TagTimeTable';
 import { TypeLabel } from '../components/TypeLabel';
 
 const RANGES = [
@@ -16,67 +17,14 @@ const RANGES = [
 
 type RangeId = (typeof RANGES)[number]['id'];
 
-interface TagRow {
-  key: string;
-  tag: Tag | null;
-  done: number;
-  ms: number;
-}
-
-const tagKeys = (t: Task) => (t.tagIds.length ? t.tagIds : ['']);
-
-function TagLabel({ tag }: { tag: Tag | null }) {
-  if (!tag) return <span className="muted">No tag</span>;
-  return (
-    <a className="tag" href={`#/tags/${tag.id}`} style={tagStyle(tag.color)}>
-      {tag.name}
-    </a>
-  );
-}
-
-function TagTime({ rows }: { rows: TagRow[] }) {
-  const most = Math.max(...rows.map((r) => r.ms), 1);
+function TagTime({ data, tags }: { data: TagTimeData; tags: Tag[] }) {
   return (
     <section className="stats-section">
       <h2 className="section-title">Time by tag</h2>
-      {rows.length === 0 ? (
-        <p className="empty plain">Nothing tracked or finished in this period.</p>
-      ) : (
-        <div className="table-wrap">
-          <table className="stats-table tag-time">
-            <thead>
-              <tr>
-                <th scope="col"></th>
-                <th scope="col">Done</th>
-                <th scope="col" className="bar-col">
-                  Time tracked
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map(({ key, tag, done, ms }) => (
-                <tr key={key}>
-                  <th scope="row">
-                    <TagLabel tag={tag} />
-                  </th>
-                  <td>{done}</td>
-                  <td className="bar-col">
-                    <div className="bar-cell">
-                      <span className="avg">{formatTracked(ms)}</span>
-                      <span className="bar-track" aria-hidden>
-                        <span
-                          className="bar"
-                          style={{ ...(tag ? tagStyle(tag.color) : {}), width: `${(ms / most) * 100}%` }}
-                        />
-                      </span>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <TagTimeTable data={data} tags={tags} empty="Nothing tracked or finished in this period." />
+      <p className="stats-note">
+        <a href="#/stats/tags">See time by tag for a day, week or month</a>
+      </p>
     </section>
   );
 }
@@ -110,17 +58,12 @@ export function StatsPage() {
       }))
       .sort((a, b) => b.summary.count - a.summary.count);
 
-    const tagTime = trackedByGroup(state.tasks, tagKeys, since ?? 0, now);
-    const tagDone = new Map<string, number>();
-    for (const t of finished) for (const key of tagKeys(t)) tagDone.set(key, (tagDone.get(key) ?? 0) + 1);
-    const tagRows: TagRow[] = [...new Set([...tagTime.keys(), ...tagDone.keys()])]
-      .map((id) => ({
-        key: id || 'none',
-        tag: state.tags.find((t) => t.id === id) ?? null,
-        done: tagDone.get(id) ?? 0,
-        ms: tagTime.get(id) ?? 0,
-      }))
-      .sort((a, b) => b.ms - a.ms || b.done - a.done);
+    const tagTime = timeByTag(
+      state.tasks,
+      state.tags.map((t) => t.id),
+      since ?? 0,
+      now,
+    );
 
     return {
       overall: summarize(done),
@@ -130,7 +73,7 @@ export function StatsPage() {
       untyped,
       quietTypes,
       routineRows,
-      tagRows,
+      tagTime,
     };
   }, [state, days]);
 
@@ -199,7 +142,7 @@ export function StatsPage() {
         rows={data.routineRows}
         empty="No finished routine tasks with tracked time yet."
       />
-      <TagTime rows={data.tagRows} />
+      <TagTime data={data.tagTime} tags={state.tags} />
     </div>
   );
 }

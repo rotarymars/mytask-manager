@@ -1029,7 +1029,11 @@ a.type-label:hover {
 }
 
 .tag-time .bar-col {
-  width: 62%;
+  width: 40%;
+}
+
+.tag-time-kinds {
+  justify-self: start;
 }
 
 .muted {
